@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CHAQQON — Telegram Mini App</title>
+  <title>CHAQQON — Urgut Yetkazib Berish</title>
 
-  <!-- Official Telegram WebApp SDK -->
+  <!-- Rasmiy Telegram WebApp SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <!-- Tailwind CSS -->
@@ -28,17 +28,10 @@
             brand: {
               50: '#ECFDF5',
               100: '#D1FAE5',
+              200: '#A7F3D0',
               500: '#059669',
-              600: '#008751',
-              700: '#006B40',
-            },
-            tg: {
-              bg: 'var(--tg-theme-bg-color, #F4F5F7)',
-              secondary: 'var(--tg-theme-secondary-bg-color, #FFFFFF)',
-              text: 'var(--tg-theme-text-color, #0F172A)',
-              hint: 'var(--tg-theme-hint-color, #64748B)',
-              button: 'var(--tg-theme-button-color, #008751)',
-              buttonText: 'var(--tg-theme-button-text-color, #FFFFFF)',
+              600: '#008B55',
+              700: '#047857',
             }
           }
         }
@@ -47,20 +40,10 @@
   </script>
 
   <style>
-    :root {
-      --tg-theme-bg-color: #F4F5F7;
-      --tg-theme-secondary-bg-color: #FFFFFF;
-      --tg-theme-text-color: #0F172A;
-      --tg-theme-hint-color: #64748B;
-      --tg-theme-button-color: #008751;
-      --tg-theme-button-text-color: #FFFFFF;
-    }
-
     body {
-      background-color: #17212B;
+      background-color: #E5E7EB;
       -webkit-tap-highlight-color: transparent;
     }
-
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -68,488 +51,864 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-
-    @keyframes pulseRing {
-      0%, 100% { transform: scale(1); opacity: 0.9; }
-      50% { transform: scale(1.4); opacity: 0.35; }
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
-    .animate-pulse-ring {
-      animation: pulseRing 1.8s infinite ease-in-out;
+    .anim-slide-up {
+      animation: slideUp 0.24s ease-out forwards;
     }
-
-    @keyframes toastIn {
-      from { transform: translate(-50%, -16px); opacity: 0; }
+    @keyframes toastDrop {
+      from { transform: translate(-50%, -24px); opacity: 0; }
       to { transform: translate(-50%, 0); opacity: 1; }
     }
-    .toast-in {
-      animation: toastIn 0.22s ease-out forwards;
+    .anim-toast {
+      animation: toastDrop 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop {
+      animation: popIn 0.35s ease-out forwards;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-start sm:justify-center sm:py-5 font-sans text-slate-900">
+<body class="min-h-screen bg-[#E5E7EB] text-slate-900 font-sans antialiased selection:bg-brand-100">
 
-  <!-- Telegram Mini App Container (Full screen on Telegram mobile, sleek Telegram sheet on desktop) -->
-  <div id="tma-shell" class="relative w-full sm:w-[420px] h-screen sm:h-[820px] bg-[#F4F5F7] sm:rounded-[34px] sm:shadow-2xl sm:border sm:border-slate-700/70 overflow-hidden flex flex-col">
+  <!-- Mobil ilova asosiy konteyneri -->
+  <div id="app-shell" class="relative mx-auto w-full max-w-[480px] min-h-screen bg-[#F4F6F8] flex flex-col shadow-2xl overflow-x-hidden">
 
-    <!-- Simulated Telegram Native Top Bar (Automatically hidden when running inside real Telegram app) -->
-    <div id="tg-simulated-chrome" class="bg-[#17212B] text-white px-4 py-2.5 flex items-center justify-between shrink-0 z-30">
-      <button onclick="handleBackOrClose()" id="tg-chrome-left" class="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1">
-        <span>Yopish</span>
-      </button>
-      <div class="text-center leading-tight">
-        <p class="text-xs font-extrabold tracking-tight flex items-center justify-center gap-1">
-          <span>Chaqqon Urgut</span>
-          <span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-sky-500 text-[9px] text-white">✓</span>
-        </p>
-        <p class="text-[10px] text-slate-400">mini ilova • @ChaqqonUrgutBot</p>
-      </div>
-      <button onclick="openBotGuideModal()" class="text-xs font-semibold text-sky-400 hover:text-sky-300 px-2 py-1 rounded-lg bg-white/10">
-        ⚙️ Bot
-      </button>
-    </div>
-
-    <!-- Floating Toast Notification -->
-    <div id="toast-wrap" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[360px]">
-      <div class="toast-in bg-slate-900/95 backdrop-blur text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 border border-slate-700">
-        <span id="toast-icon" class="text-base">✅</span>
-        <span id="toast-msg" class="leading-snug"></span>
+    <!-- Umumiy Toast xabarnoma (alert o‘rniga) -->
+    <div id="toast-wrap" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-[430px]">
+      <div id="toast-box" class="anim-toast bg-slate-900/95 backdrop-blur-md text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 border border-slate-700/80">
+        <span id="toast-icon" class="text-base shrink-0">✅</span>
+        <div class="flex-1 min-w-0">
+          <p id="toast-title" class="hidden text-[10px] font-extrabold text-sky-400 uppercase tracking-wide"></p>
+          <p id="toast-text" class="leading-snug"></p>
+        </div>
       </div>
     </div>
 
-    <!-- Role Switcher Strip inside Mini App (Mijoz / Kuryer) -->
-    <div class="bg-white px-3.5 pt-3 pb-2.5 border-b border-slate-200/80 shrink-0 z-20">
-      <div class="flex items-center justify-between gap-2 mb-2.5">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center shadow-xs shrink-0">
-            <!-- Chaqqon Inline SVG Logo -->
-            <svg viewBox="0 0 64 64" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- ========================================================= -->
+    <!-- 0-EKRAN: IDENTIFIKATSIYA VA TASDIQLASH (ONBOARDING)       -->
+    <!-- ========================================================= -->
+    <section id="view-auth" class="hidden fixed inset-0 z-[80] bg-[#F4F6F8] flex flex-col max-w-[480px] mx-auto overflow-y-auto no-scrollbar">
+      <!-- Yuqori brend qismi -->
+      <div class="bg-gradient-to-br from-brand-600 to-brand-700 px-6 pt-10 pb-12 text-white rounded-b-[36px] shadow-lg relative overflow-hidden shrink-0">
+        <div class="relative z-10 flex flex-col items-center text-center">
+          <div class="w-16 h-16 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-lg mb-3">
+            <!-- CHAQQON SVG Logo -->
+            <svg viewBox="0 0 64 64" class="w-10 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 25H20M4 32H18M6 39H20" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
               <path d="M24 14L34 22L36 12L58 32L36 52L34 42L24 50L29 36L20 32L29 28L24 14Z" fill="white"/>
             </svg>
           </div>
-          <div class="leading-tight">
-            <p class="font-display font-extrabold text-sm text-slate-900">CHAQQON</p>
-            <p id="tg-user-greeting" class="text-[11px] font-medium text-slate-500">Salom, Urgutlik mehmon!</p>
+          <h1 class="font-display font-extrabold text-2xl tracking-tight">CHAQQON</h1>
+          <p class="text-xs text-emerald-100 mt-1">Urgut tumani bo‘ylab tezkor yetkazib berish</p>
+        </div>
+        <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 select-none">🌿</div>
+      </div>
+
+      <!-- Identifikatsiya kartasi -->
+      <div class="px-5 -mt-7 pb-10 flex-1 flex flex-col">
+
+        <!-- 1-QADAM: Telegram profili va telefon raqami -->
+        <div id="auth-step-1" class="anim-slide-up bg-white rounded-3xl p-5 shadow-md border border-slate-200/80 space-y-5">
+          <!-- Telegramdan olingan profil bloki -->
+          <div class="flex items-center gap-3.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+            <div id="auth-avatar-wrap" class="relative w-14 h-14 rounded-full shrink-0"></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <p id="auth-tg-name" class="font-display font-extrabold text-sm text-slate-900 truncate">Urgutlik Mijoz</p>
+                <span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-extrabold border border-sky-200">Telegram</span>
+              </div>
+              <p id="auth-tg-username" class="text-xs text-slate-500 font-medium truncate">@foydalanuvchi</p>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <h2 class="font-display font-extrabold text-base text-slate-900">Ro‘yxatdan o‘tish</h2>
+            <p class="text-xs text-slate-500 leading-relaxed">
+              Buyurtmalarni tasdiqlash va kuryer siz bilan bog‘lanishi uchun ishlaydigan telefon raqamingizni kiriting.
+            </p>
+          </div>
+
+          <!-- Telefon raqam kiritish -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-600 uppercase tracking-wide mb-1.5">Telefon raqamingiz</label>
+              <input
+                id="auth-phone-input"
+                type="tel"
+                inputmode="numeric"
+                value="+998 "
+                oninput="formatUzPhoneInput(this)"
+                placeholder="+998 (90) 123-45-67"
+                maxlength="19"
+                class="w-full bg-slate-100 rounded-2xl px-4 py-3.5 text-sm font-extrabold text-slate-900 tracking-wide focus:outline-none focus:ring-2 focus:ring-brand-600/40 focus:bg-white border border-transparent focus:border-brand-600 transition"
+              />
+            </div>
+
+            <!-- Telegramdan raqam ulashish tugmasi -->
+            <button
+              type="button"
+              onclick="shareTelegramContact()"
+              class="w-full py-3.5 px-4 rounded-2xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 font-extrabold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]"
+            >
+              <span>📱</span>
+              <span>Telegram raqamini ulashish</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="sendVerificationCode()"
+            class="w-full py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg active:scale-[0.98] transition"
+          >
+            Kod yuborish →
+          </button>
+
+          <p class="text-[11px] text-center text-slate-400">
+            Tasdiqlash kodi Telegram bot orqali yuboriladi
+          </p>
+        </div>
+
+        <!-- 2-QADAM: 4 xonali OTP tasdiqlash -->
+        <div id="auth-step-2" class="hidden anim-slide-up bg-white rounded-3xl p-5 shadow-md border border-slate-200/80 space-y-5">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="backToAuthStep1()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">← Orqaga</button>
+            <span id="auth-otp-phone-badge" class="text-xs font-extrabold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-xl"></span>
+          </div>
+
+          <div class="text-center space-y-1.5">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-2xl">✈️</div>
+            <h2 class="font-display font-extrabold text-base text-slate-900">Tasdiqlash kodini kiriting</h2>
+            <p class="text-xs text-slate-500">
+              Telegram botdan kelgan <b>4 xonali kodni</b> quyidagi kataklarga yozing
+            </p>
+          </div>
+
+          <!-- 4 ta alohida raqam katagi -->
+          <div class="flex items-center justify-center gap-3" id="otp-inputs-wrap">
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-14 h-14 text-center font-display font-extrabold text-2xl bg-slate-100 rounded-2xl border-2 border-slate-200 focus:border-brand-600 focus:bg-white focus:outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-14 h-14 text-center font-display font-extrabold text-2xl bg-slate-100 rounded-2xl border-2 border-slate-200 focus:border-brand-600 focus:bg-white focus:outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-14 h-14 text-center font-display font-extrabold text-2xl bg-slate-100 rounded-2xl border-2 border-slate-200 focus:border-brand-600 focus:bg-white focus:outline-none transition" />
+            <input type="text" inputmode="numeric" maxlength="1" class="otp-box w-14 h-14 text-center font-display font-extrabold text-2xl bg-slate-100 rounded-2xl border-2 border-slate-200 focus:border-brand-600 focus:bg-white focus:outline-none transition" />
+          </div>
+
+          <p id="otp-error-msg" class="hidden text-center text-xs font-bold text-rose-600"></p>
+
+          <button
+            type="button"
+            onclick="verifyOtpCode()"
+            class="w-full py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg active:scale-[0.98] transition"
+          >
+            Tasdiqlash ✓
+          </button>
+
+          <!-- 60 soniyalik qayta yuborish taymeri -->
+          <div class="text-center">
+            <p id="otp-timer-text" class="text-xs font-semibold text-slate-400">
+              Kodni qayta yuborish: <span id="otp-seconds" class="font-extrabold text-slate-700">60</span> soniya
+            </p>
+            <button
+              id="otp-resend-btn"
+              type="button"
+              onclick="resendOtpCode()"
+              class="hidden text-xs font-extrabold text-brand-600 hover:text-brand-700 underline"
+            >
+              🔄 Kodni qayta yuborish
+            </button>
           </div>
         </div>
-        <span id="tg-env-badge" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
-          Telegram Mini App
-        </span>
+
+        <!-- 3-QADAM: Muvaffaqiyatli tasdiqlash animatsiyasi -->
+        <div id="auth-step-success" class="hidden anim-pop bg-white rounded-3xl p-8 shadow-md border border-slate-200/80 text-center space-y-3 my-auto">
+          <div class="w-20 h-20 mx-auto rounded-full bg-brand-50 border-4 border-brand-200 flex items-center justify-center text-4xl">
+            ✅
+          </div>
+          <h2 class="font-display font-extrabold text-lg text-slate-900">Muvaffaqiyatli tasdiqlandi!</h2>
+          <p class="text-xs text-slate-500">Xush kelibsiz! Chaqqon ilovasi ochilmoqda...</p>
+        </div>
+
       </div>
+    </section>
 
-      <!-- Segmented Control -->
-      <div class="bg-slate-100 p-1 rounded-2xl grid grid-cols-2 gap-1">
-        <button id="role-btn-customer" onclick="switchRole('customer')" class="py-2 rounded-xl text-xs font-extrabold transition-all bg-white text-brand-700 shadow-xs flex items-center justify-center gap-1.5">
-          <span>🛍️</span>
-          <span>Mijoz</span>
-        </button>
-        <button id="role-btn-courier" onclick="switchRole('courier')" class="py-2 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5">
-          <span>🛵</span>
-          <span>Kuryer</span>
-        </button>
-      </div>
-    </div>
+    <!-- ========================================================= -->
+    <!-- ASOSIY ILOVA QOBIG‘I (TASDIQLANGAN MIJOZLAR UCHUN)        -->
+    <!-- ========================================================= -->
+    <div id="main-app-wrapper" class="hidden flex-1 flex flex-col">
 
-    <!-- ======================================================= -->
-    <!-- SECTION 1: MIJOZ MINI ILOVASI (CUSTOMER TMA)            -->
-    <!-- ======================================================= -->
-    <div id="view-customer" class="flex-1 overflow-y-auto no-scrollbar pb-24">
-      <div class="p-3.5 space-y-3.5">
-
-        <!-- Urgut Location Selector -->
-        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2 shadow-2xs">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-base shrink-0">📍</div>
-            <div class="min-w-0">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Urgut tumani manzili</p>
-              <select id="customer-location-select" onchange="haptic('selection')" class="text-xs font-extrabold text-slate-900 bg-transparent focus:outline-none truncate max-w-[200px]">
-                <option value="Chor Chinor MFY">Chor Chinor MFY</option>
-                <option value="Navoiy ko‘chasi (Markaz)">Navoiy ko‘chasi (Markaz)</option>
-                <option value="Urgut Yangi Bozor">Urgut Yangi Bozor</option>
-                <option value="G‘us qishlog‘i">G‘us qishlog‘i</option>
-                <option value="Beshkapa MFY">Beshkapa MFY</option>
-                <option value="Bog‘ishamol MFY">Bog‘ishamol MFY</option>
+      <!-- YUQORI HEADER: CHAQQON Logo + Urgut hudud tanlash + Telegram Avatar -->
+      <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="switchTab('home')" class="w-10 h-10 rounded-2xl bg-brand-600 flex items-center justify-center shadow-sm shrink-0 active:scale-95 transition">
+            <svg viewBox="0 0 64 64" class="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 25H20M4 32H18M6 39H20" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M24 14L34 22L36 12L58 32L36 52L34 42L24 50L29 36L20 32L29 28L24 14Z" fill="white"/>
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <span class="font-display font-extrabold text-sm tracking-tight text-slate-900 block leading-none">CHAQQON</span>
+            <div class="flex items-center gap-1 mt-1">
+              <span class="text-xs leading-none">📍</span>
+              <select
+                id="header-location-select"
+                onchange="changeUrgutLocation(this.value)"
+                class="text-xs font-extrabold text-brand-700 bg-transparent focus:outline-none cursor-pointer truncate max-w-[165px]"
+              >
+                <option value="Urgut markazi">Urgut markazi</option>
+                <option value="Chor Chinor">Chor Chinor</option>
+                <option value="G‘us">G‘us</option>
+                <option value="Pochvon">Pochvon</option>
+                <option value="Jartepa">Jartepa</option>
               </select>
             </div>
           </div>
-          <button onclick="showToast('Telegram GPS manzilingiz aniqlandi 📍', '📡'); haptic('light')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 shrink-0">
-            GPS
-          </button>
         </div>
 
-        <!-- Live Order Banner if customer placed an order -->
-        <div id="tma-live-order-banner" class="hidden bg-slate-900 text-white rounded-2xl p-3.5 shadow-md space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center text-base">🛵</span>
-              <div>
-                <p id="tma-live-order-title" class="text-xs font-extrabold">Buyurtma yuborildi</p>
-                <p id="tma-live-order-sub" class="text-[11px] text-emerald-300 font-medium">Kuryer qabul qilishi kutilmoqda...</p>
+        <!-- Foydalanuvchining Telegram avatari (bosilganda Profil ochiladi) -->
+        <button onclick="switchTab('profile')" class="relative shrink-0 active:scale-95 transition" title="Mening profilim">
+          <div id="header-avatar-wrap" class="w-10 h-10 rounded-full overflow-hidden border-2 border-brand-500 shadow-xs"></div>
+          <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-brand-600 border-2 border-white flex items-center justify-center text-[8px] text-white font-bold">✓</span>
+        </button>
+      </header>
+
+      <!-- ======================================================= -->
+      <!-- 1-TAB: ASOSIY SAHIFA (HOME)                             -->
+      <!-- ======================================================= -->
+      <main id="view-home" class="flex-1 px-4 pt-3.5 pb-28 space-y-5">
+
+        <!-- Tezkor qidiruv -->
+        <div class="relative">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+          <input
+            id="search-input"
+            type="text"
+            oninput="handleSearch()"
+            placeholder="Somsa, osh, dori yoki do‘kon qidiring..."
+            class="w-full bg-white rounded-2xl pl-10 pr-9 py-3 text-xs font-semibold text-slate-800 placeholder:text-slate-400 border border-slate-200/90 shadow-2xs focus:outline-none focus:ring-2 focus:ring-brand-600/30 focus:border-brand-600 transition"
+          />
+          <button
+            id="search-clear-btn"
+            onclick="clearSearch()"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 text-slate-600 text-[10px] font-extrabold flex items-center justify-center"
+          >✕</button>
+        </div>
+
+        <!-- Jonli qidiruv natijalari -->
+        <div id="search-results" class="hidden space-y-3"></div>
+
+        <!-- Asosiy ekran kontenti -->
+        <div id="home-default-content" class="space-y-5">
+
+          <!-- 3 TA ASOSIY XIZMAT KARTASI -->
+          <section class="space-y-2.5">
+            <h2 class="font-display font-extrabold text-sm text-slate-900">Xizmat turini tanlang</h2>
+
+            <!-- 1. Ovqat buyurtma qilish -->
+            <button
+              onclick="openServiceList('ovqat')"
+              class="w-full text-left bg-white hover:bg-brand-50/40 rounded-3xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5 transition active:scale-[0.98] group"
+            >
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-600 to-emerald-500 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                🍽️
               </div>
-            </div>
-            <button onclick="switchRole('courier')" class="text-[11px] font-bold bg-white/15 px-2.5 py-1.5 rounded-xl">
-              Kuryerda ko‘rish
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display font-extrabold text-sm text-slate-900">Ovqat buyurtma qilish</h3>
+                  <span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-extrabold border border-amber-200">Issiq</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Oshxona, tandir somsa va fast-food</p>
+              </div>
+              <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-brand-600 group-hover:text-white text-slate-500 flex items-center justify-center font-bold text-sm transition shrink-0">→</span>
             </button>
-          </div>
-          <!-- Assigned courier summary once accepted -->
-          <div id="tma-assigned-courier" class="hidden pt-2.5 border-t border-white/15 flex items-center justify-between text-[11px]">
-            <div class="flex items-center gap-2">
-              <img id="tma-track-avatar" src="https://placehold.co/100x100/008751/FFFFFF?text=JK" class="w-7 h-7 rounded-full object-cover border border-emerald-400" />
-              <div>
-                <p id="tma-track-name" class="font-bold text-white"></p>
-                <p id="tma-track-vehicle" class="text-slate-300 text-[10px]"></p>
+
+            <!-- 2. Bozorlik qilish -->
+            <button
+              onclick="openServiceList('bozorlik')"
+              class="w-full text-left bg-white hover:bg-amber-50/40 rounded-3xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5 transition active:scale-[0.98] group"
+            >
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                🛒
               </div>
-            </div>
-            <span id="tma-track-plate" class="px-2 py-0.5 rounded-md bg-white/15 font-extrabold tracking-wider"></span>
-          </div>
-        </div>
-
-        <!-- Promo Banner -->
-        <div class="bg-gradient-to-r from-brand-600 to-emerald-500 rounded-2xl p-4 text-white shadow-sm relative overflow-hidden">
-          <div class="relative z-10 max-w-[80%]">
-            <span class="inline-block text-[10px] font-extrabold bg-white/20 px-2 py-0.5 rounded-md mb-1">
-              ⚡ Telegram orqali 10 soniyada
-            </span>
-            <h2 class="font-display font-extrabold text-base leading-snug">
-              Urgut bo‘ylab chaqqon yetkazib berish!
-            </h2>
-            <p class="text-[11px] text-emerald-50 mt-0.5">
-              Ilova yuklab olish shart emas — to‘g‘ridan-to‘g‘ri Telegram ichida buyuring.
-            </p>
-          </div>
-          <div class="absolute -right-2 -bottom-3 text-6xl opacity-20 select-none">🌿</div>
-        </div>
-
-        <!-- Category Pills -->
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
-          <button onclick="filterCatalog('all')" data-tcat="all" class="tcat-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-brand-600 text-white shadow-2xs">
-            🥟 Barchasi
-          </button>
-          <button onclick="filterCatalog('ovqat')" data-tcat="ovqat" class="tcat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-white text-slate-700 border border-slate-200">
-            🍲 Somsa &amp; Osh
-          </button>
-          <button onclick="filterCatalog('bozor')" data-tcat="bozor" class="tcat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-white text-slate-700 border border-slate-200">
-            🛍️ Urgut Bozor
-          </button>
-          <button onclick="filterCatalog('dori')" data-tcat="dori" class="tcat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-white text-slate-700 border border-slate-200">
-            💊 Dorixona
-          </button>
-        </div>
-
-        <!-- Product Grid (Telegram Mini App Style with quick steppers) -->
-        <div id="tma-catalog-grid" class="grid grid-cols-2 gap-2.5">
-          <!-- Rendered by JS -->
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ======================================================= -->
-    <!-- SECTION 2: KURYER MINI ILOVASI (COURIER TMA)            -->
-    <!-- ======================================================= -->
-    <div id="view-courier" class="hidden flex-1 flex-col overflow-hidden">
-
-      <!-- Online / Offline Control Bar -->
-      <div class="bg-white px-3.5 py-3 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
-        <div class="min-w-0">
-          <p id="courier-mini-name" class="text-xs font-extrabold text-slate-900 truncate">Jasurbek Karimov</p>
-          <p id="courier-mini-vehicle" class="text-[11px] font-semibold text-slate-500 truncate">🛵 Skuter • 30 A 775 DA</p>
-        </div>
-        <button id="tma-online-btn" onclick="toggleOnline()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl font-extrabold text-xs tracking-wide transition-all active:scale-95 bg-brand-600 text-white shadow-sm shrink-0">
-          <span class="relative flex h-2.5 w-2.5">
-            <span id="tma-online-ping" class="animate-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-200"></span>
-            <span id="tma-online-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
-          </span>
-          <span id="tma-online-text">ONLAYN</span>
-        </button>
-      </div>
-
-      <!-- Courier Sub-Tabs -->
-      <div class="bg-white px-3.5 py-2 border-b border-slate-200/80 flex items-center gap-1.5 shrink-0">
-        <button onclick="switchCourierSubTab('orders')" id="csub-orders" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-700">
-          📋 Zakazlar
-        </button>
-        <button onclick="switchCourierSubTab('earnings')" id="csub-earnings" class="flex-1 py-1.5 rounded-xl text-xs font-bold text-slate-500">
-          💰 Daromad
-        </button>
-        <button onclick="switchCourierSubTab('profile')" id="csub-profile" class="flex-1 py-1.5 rounded-xl text-xs font-bold text-slate-500">
-          👤 Profil
-        </button>
-      </div>
-
-      <!-- Courier Scrollable Body -->
-      <div class="flex-1 overflow-y-auto no-scrollbar p-3.5 pb-20 space-y-3">
-
-        <!-- SUBTAB 1: ORDERS / ACTIVE ORDER -->
-        <div id="cview-orders" class="space-y-3">
-          <!-- Active Order Card (Shown when courier accepted an order) -->
-          <div id="tma-active-order-box" class="hidden space-y-3">
-            <!-- Populated by JS -->
-          </div>
-
-          <!-- Offline Placeholder -->
-          <div id="tma-offline-box" class="hidden bg-white rounded-3xl p-6 text-center border border-slate-200/80 shadow-2xs mt-4">
-            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-slate-100 flex items-center justify-center text-3xl">☕</div>
-            <h3 class="font-display font-extrabold text-base text-slate-900">Siz OFLAYN rejimdasiz</h3>
-            <p class="text-xs text-slate-500 mt-1 mb-4">Yangi buyurtmalarni ko‘rish va qabul qilish uchun Onlayn tugmasini yoqing.</p>
-            <button onclick="toggleOnline()" class="w-full py-3 rounded-2xl bg-brand-600 text-white font-extrabold text-xs shadow-sm">
-              🟢 Onlayn bo‘lish
+              <div class="flex-1 min-w-0">
+                <h3 class="font-display font-extrabold text-sm text-slate-900">Bozorlik qilish</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Urgut bozori, oziq-ovqat va dorixona</p>
+              </div>
+              <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-amber-500 group-hover:text-white text-slate-500 flex items-center justify-center font-bold text-sm transition shrink-0">→</span>
             </button>
-          </div>
 
-          <!-- Filter Bar (Cash vs Card) -->
-          <div id="tma-courier-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <button onclick="setPayFilter('all')" id="pfilter-all" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap">Barchasi</button>
-            <button onclick="setPayFilter('cash')" id="pfilter-cash" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-amber-700 border border-amber-200 whitespace-nowrap">💵 Faqat Naqd</button>
-            <button onclick="setPayFilter('card')" id="pfilter-card" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-blue-700 border border-blue-200 whitespace-nowrap">💳 Faqat Karta</button>
-          </div>
-
-          <!-- Orders Feed -->
-          <div id="tma-orders-list" class="space-y-3">
-            <!-- Rendered by JS -->
-          </div>
-        </div>
-
-        <!-- SUBTAB 2: EARNINGS -->
-        <div id="cview-earnings" class="hidden space-y-3">
-          <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-4 text-white shadow-sm">
-            <p class="text-[11px] text-emerald-100 font-semibold">Bugungi daromad</p>
-            <p id="tma-earn-total" class="font-display font-extrabold text-2xl mt-0.5">45 000 so‘m</p>
-            <div class="grid grid-cols-2 gap-2 mt-3">
-              <div class="bg-white/15 rounded-xl p-2.5">
-                <p class="text-[10px] text-emerald-100">Zakazlar</p>
-                <p id="tma-earn-count" class="text-sm font-extrabold">3 ta</p>
+            <!-- 3. Kuryer chaqirish -->
+            <button
+              onclick="openCourierView()"
+              class="w-full text-left bg-white hover:bg-blue-50/40 rounded-3xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5 transition active:scale-[0.98] group"
+            >
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                📦
               </div>
-              <div class="bg-white/15 rounded-xl p-2.5">
-                <p class="text-[10px] text-emerald-100">Reyting</p>
-                <p class="text-sm font-extrabold">4.9 ★</p>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="font-display font-extrabold text-sm text-slate-900">Kuryer chaqirish</h3>
+                  <span class="px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[10px] font-extrabold border border-blue-200">A → B</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Hujjat, kalit, yuk va sovg‘a yetkazish</p>
               </div>
-            </div>
-          </div>
+              <span class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-500 flex items-center justify-center font-bold text-sm transition shrink-0">→</span>
+            </button>
+          </section>
 
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
-              <p class="text-[11px] font-bold text-amber-800">💵 Qo‘ldagi naqd</p>
-              <p id="tma-earn-cash" class="text-sm font-extrabold text-slate-900 mt-1">125 000 so‘m</p>
-            </div>
-            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5">
-              <p class="text-[11px] font-bold text-blue-800">💳 Karta balansi</p>
-              <p id="tma-earn-card" class="text-sm font-extrabold text-slate-900 mt-1">30 000 so‘m</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- SUBTAB 3: COURIER PROFILE -->
-        <div id="cview-profile" class="hidden space-y-3">
-          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 text-center space-y-2 shadow-2xs">
-            <img id="cprof-avatar" src="https://placehold.co/200x200/008751/FFFFFF?text=JK" alt="Kuryer" class="w-20 h-20 rounded-full object-cover mx-auto border-4 border-brand-100 shadow-sm" />
+          <!-- Promokod banneri -->
+          <div class="bg-gradient-to-r from-brand-600 to-emerald-500 rounded-3xl p-4 text-white shadow-md flex items-center justify-between gap-3">
             <div>
-              <h3 id="cprof-name" class="font-display font-extrabold text-base text-slate-900">Jasurbek Karimov</h3>
-              <p id="cprof-phone" class="text-xs font-semibold text-slate-500">+998 93 456 78 90</p>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">🎟️ Maxsus taklif</p>
+              <p class="font-display font-extrabold text-sm mt-0.5">URGUT10 — 10% chegirma!</p>
+              <p class="text-[11px] text-emerald-50">Yoki <b>BEPUL</b> kodi bilan bepul yetkazish</p>
             </div>
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-[11px] font-extrabold">
-              <span id="cprof-vbadge">🛵 Skuter</span>
-              <span>•</span>
-              <span id="cprof-plate">30 A 775 DA</span>
-            </div>
+            <button onclick="copyText('URGUT10', 'URGUT10 promokodi nusxalandi!')" class="px-3 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-extrabold shrink-0 active:scale-95 transition">
+              Nusxalash
+            </button>
           </div>
 
-          <!-- Inline Edit Form for Telegram Mini App speed -->
-          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 space-y-3 shadow-2xs">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Profil va transportni tahrirlash</h4>
-
-            <div class="flex items-center gap-3">
-              <label class="px-3 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-bold cursor-pointer hover:bg-brand-100">
-                📷 Rasm yuklash
-                <input type="file" accept="image/*" onchange="uploadCourierPhoto(event)" class="hidden" />
-              </label>
-              <span class="text-[11px] text-slate-400">Yoki Telegram rasmingiz ishlatiladi</span>
+          <!-- Mashhur joylar -->
+          <section class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display font-extrabold text-sm text-slate-900">🔥 Mashhur joylar</h2>
+              <span class="text-[11px] font-semibold text-slate-400">Urgut tumani</span>
             </div>
+            <div id="home-places-list" class="space-y-3.5"></div>
+          </section>
 
-            <div class="grid grid-cols-1 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Ism-familiya</label>
-                <input id="in-cname" type="text" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Telefon raqami</label>
-                <input id="in-cphone" type="text" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">Transport turi</label>
-                <select id="in-cvtype" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-500/40">
-                  <option value="Skuter|🛵">🛵 Skuter</option>
-                  <option value="Mototsikl|🏍️">🏍️ Mototsikl</option>
-                  <option value="Yengil mashina|🚗">🚗 Yengil mashina</option>
-                  <option value="Velosiped|🚲">🚲 Velosiped</option>
-                </select>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Rusumi va rangi</label>
-                  <input id="in-cmodel" type="text" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
-                </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Davlat raqami</label>
-                  <input id="in-cplate" type="text" class="w-full bg-slate-100 rounded-xl px-3 py-2 text-xs font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
-                </div>
-              </div>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- XIZMAT JOYLARI RO‘YXATI (OVQAT / BOZORLIK)              -->
+      <!-- ======================================================= -->
+      <main id="view-service-list" class="hidden flex-1 px-4 pt-3.5 pb-28 space-y-3.5">
+        <div class="flex items-center gap-2.5">
+          <button onclick="switchTab('home')" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-extrabold text-sm shadow-2xs active:scale-95">←</button>
+          <div>
+            <h2 id="service-list-title" class="font-display font-extrabold text-base text-slate-900"></h2>
+            <p id="service-list-sub" class="text-[11px] text-slate-500"></p>
+          </div>
+        </div>
+        <div id="service-list-cards" class="space-y-3.5"></div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- JOY MENYUSI (MAHSULOTLAR)                               -->
+      <!-- ======================================================= -->
+      <main id="view-place-detail" class="hidden flex-1 pb-28">
+        <div class="relative h-48 bg-slate-200 overflow-hidden">
+          <img id="pd-cover" src="" onerror="this.src='https://placehold.co/600x360/008B55/FFFFFF?text=CHAQQON'" alt="Joy" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/20 to-transparent"></div>
+          <button onclick="backFromPlaceDetail()" class="absolute top-3.5 left-3.5 px-3 py-2 rounded-xl bg-white/95 text-slate-900 text-xs font-extrabold shadow-md active:scale-95">← Orqaga</button>
+          <button id="pd-fav-btn" onclick="toggleDetailPlaceFav()" class="absolute top-3.5 right-3.5 w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center text-lg shadow-md active:scale-95">🤍</button>
+          <div class="absolute bottom-3.5 left-4 right-4 text-white">
+            <div class="flex items-center gap-2 mb-1">
+              <span id="pd-badge" class="px-2 py-0.5 rounded-lg bg-brand-600 text-[10px] font-extrabold"></span>
+              <span id="pd-rating" class="px-2 py-0.5 rounded-lg bg-amber-500 text-white text-[10px] font-extrabold">★ 4.9</span>
             </div>
-
-            <button onclick="saveCourierMiniProfile()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs shadow-sm active:scale-[0.98] transition">
-              💾 Saqlash
-            </button>
+            <h2 id="pd-name" class="font-display font-extrabold text-xl leading-tight"></h2>
           </div>
         </div>
 
+        <div class="bg-white px-4 py-3 border-b border-slate-200/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p id="pd-address" class="text-xs font-bold text-slate-800 truncate"></p>
+            <p id="pd-meta" class="text-[11px] font-semibold text-brand-700 mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <h3 class="font-display font-extrabold text-sm text-slate-900">Menyu va mahsulotlar</h3>
+          <div id="pd-products-list" class="space-y-3"></div>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- KURYER CHAQIRISH (A -> B)                               -->
+      <!-- ======================================================= -->
+      <main id="view-courier" class="hidden flex-1 px-4 pt-3.5 pb-28 space-y-4">
+        <div class="flex items-center gap-2.5">
+          <button onclick="switchTab('home')" class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-extrabold text-sm shadow-2xs active:scale-95">←</button>
+          <div>
+            <h2 class="font-display font-extrabold text-base text-slate-900">📦 Kuryer chaqirish</h2>
+            <p class="text-[11px] text-slate-500">A nuqtadan B nuqtaga tezkor yetkazib berish</p>
+          </div>
+        </div>
+
+        <form onsubmit="submitCourierOrder(event)" class="space-y-4">
+          <!-- A nuqta -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-brand-600 text-white text-xs font-extrabold flex items-center justify-center">A</span>
+              <h3 class="font-display font-extrabold text-xs text-slate-900 uppercase">Qayerdan olish (A nuqta)</h3>
+            </div>
+            <input id="cd-from" required type="text" placeholder="Manzil va mo‘ljal (masalan: Urgut markazi, 12-uy)" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+
+          <!-- B nuqta -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-extrabold flex items-center justify-center">B</span>
+              <h3 class="font-display font-extrabold text-xs text-slate-900 uppercase">Qayerga yetkazish (B nuqta)</h3>
+            </div>
+            <input id="cd-to" required type="text" placeholder="Manzil va mo‘ljal (masalan: Chor Chinor, 5-uy)" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+            <input id="cd-receiver-phone" required type="tel" oninput="formatUzPhoneInput(this)" value="+998 " maxlength="19" placeholder="Qabul qiluvchi telefoni" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+
+          <!-- Nima yetkaziladi -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">📦 Nima yetkaziladi?</h3>
+            <div id="cd-cargo-chips" class="flex flex-wrap gap-1.5"></div>
+            <input id="cd-cargo-note" type="text" placeholder="Qo‘shimcha ma’lumot (masalan: kichik quti, 2 kg)" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+
+          <!-- Vaqt tanlash -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">⏰ Yetkazib berish vaqti</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="cd-time-now" onclick="setCourierTime('now')" class="py-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-extrabold">⚡ Hozirgi vaqtga</button>
+              <button type="button" id="cd-time-later" onclick="setCourierTime('later')" class="py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold">⏰ Oldindan zakaz</button>
+            </div>
+            <input id="cd-time-input" type="datetime-local" class="hidden w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+
+          <!-- Izoh -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">💬 Izoh</h3>
+            <textarea id="cd-comment" rows="2" placeholder="Kuryerga eslatma (masalan: ehtiyot bo‘ling, qo‘ng‘iroq qiling)..." class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600/40"></textarea>
+          </div>
+
+          <!-- To‘lov turi -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">💳 To‘lov turi</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="cd-pay-cash" onclick="setCourierPay('Naqd pul')" class="py-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-xs font-extrabold">💵 Naqd pul</button>
+              <button type="button" id="cd-pay-card" onclick="setCourierPay('Karta (Click/Payme)')" class="py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold">💳 Karta</button>
+            </div>
+          </div>
+
+          <!-- Promokod -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">🎟️ Promokod</h3>
+            <div class="flex gap-2">
+              <input id="cd-promo-input" type="text" placeholder="URGUT10, CHAQQON5, BEPUL" class="flex-1 bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+              <button type="button" onclick="applyCourierPromo()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold active:scale-95">Qo‘llash</button>
+            </div>
+            <p id="cd-promo-msg" class="hidden text-[11px] font-bold"></p>
+          </div>
+
+          <!-- Taxminiy narx -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-500">
+              <span>Kuryer xizmati (Urgut):</span>
+              <span id="cd-base-price" class="font-bold text-slate-800">15 000 so‘m</span>
+            </div>
+            <div id="cd-disc-row" class="hidden flex justify-between text-brand-700 font-bold">
+              <span>Chegirma:</span>
+              <span id="cd-disc-val">-0 so‘m</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-100">
+              <span>Jami to‘lov:</span>
+              <span id="cd-total-price" class="text-brand-700">15 000 so‘m</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-lg active:scale-[0.98] transition">
+            📦 Kuryerni chaqirish
+          </button>
+        </form>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- 2-TAB: SEVIMLILAR                                       -->
+      <!-- ======================================================= -->
+      <main id="view-favorites" class="hidden flex-1 px-4 pt-3.5 pb-28 space-y-4">
+        <h2 class="font-display font-extrabold text-base text-slate-900">❤️ Sevimlilar</h2>
+        <div id="favorites-container" class="space-y-4"></div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- 3-TAB: SAVATCHA VA RASMIYLASHTIRISH                     -->
+      <!-- ======================================================= -->
+      <main id="view-cart" class="hidden flex-1 px-4 pt-3.5 pb-28 space-y-4">
+        <h2 class="font-display font-extrabold text-base text-slate-900">🛒 Savatcha</h2>
+
+        <div id="cart-empty" class="bg-white rounded-3xl p-8 text-center border border-slate-200/80 shadow-2xs space-y-3">
+          <div class="text-4xl">🛒</div>
+          <h3 class="font-display font-extrabold text-sm text-slate-900">Savatchangiz bo‘sh</h3>
+          <p class="text-xs text-slate-500">Ovqat yoki bozorlik bo‘limidan mahsulot qo‘shing.</p>
+          <button onclick="switchTab('home')" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-extrabold shadow-sm">Bosh sahifaga o‘tish</button>
+        </div>
+
+        <div id="cart-filled" class="hidden space-y-4">
+          <!-- Mahsulotlar ro‘yxati -->
+          <div id="cart-items-wrap" class="space-y-2.5"></div>
+
+          <!-- Yetkazish vaqti -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">⏰ Yetkazib berish vaqti</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="cart-time-now" onclick="setCartTime('now')" class="py-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-extrabold">⚡ Hozirgi vaqtga (25-35 daq)</button>
+              <button type="button" id="cart-time-later" onclick="setCartTime('later')" class="py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold">⏰ Oldindan zakaz berish</button>
+            </div>
+            <input id="cart-time-input" type="datetime-local" class="hidden w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+
+          <!-- Manzil -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">📍 Yetkazib berish manzili</h3>
+            <div id="cart-addr-chips" class="flex flex-wrap gap-1.5"></div>
+            <input id="cart-address-input" type="text" placeholder="Urgut, mahalla, ko‘cha, uy va mo‘ljal *" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+
+          <!-- Izoh -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">💬 Izoh</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="appendComment('100 000 so‘mdan qaytim')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">100 000 so‘mdan qaytim</button>
+              <button type="button" onclick="appendComment('Piyozsiz')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">Piyozsiz</button>
+              <button type="button" onclick="appendComment('Darvozadan qo‘ng‘iroq qiling')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">Darvozadan qo‘ng‘iroq qiling</button>
+              <button type="button" onclick="appendComment('Eshik oldida qoldiring')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold">Eshik oldida qoldiring</button>
+            </div>
+            <textarea id="cart-comment-input" rows="2" placeholder="Qo‘shimcha izoh yozing..." class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-600/40"></textarea>
+          </div>
+
+          <!-- Promokod -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">🎟️ Promokod</h3>
+            <div class="flex gap-2">
+              <input id="cart-promo-input" type="text" placeholder="URGUT10, CHAQQON5, BEPUL" class="flex-1 bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-extrabold uppercase focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+              <button type="button" onclick="applyCartPromo()" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold active:scale-95">Qo‘llash</button>
+            </div>
+            <p id="cart-promo-msg" class="hidden text-[11px] font-bold"></p>
+          </div>
+
+          <!-- To‘lov turi -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-2.5">
+            <h3 class="font-display font-extrabold text-xs text-slate-900">💳 To‘lov turi</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="cart-pay-cash" onclick="setCartPayment('Naqd pul')" class="p-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left">
+                <p class="text-xs font-extrabold text-amber-900">💵 Naqd pul</p>
+                <p class="text-[10px] text-amber-700 mt-0.5">Kuryerga to‘lash</p>
+              </button>
+              <button type="button" id="cart-pay-card" onclick="setCartPayment('Karta (Click/Payme)')" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-left">
+                <p class="text-xs font-extrabold text-slate-800">💳 Karta</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">Click / Payme</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hisob-kitob -->
+          <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-500">
+              <span>Mahsulotlar:</span>
+              <span id="sum-subtotal" class="font-bold text-slate-800">0 so‘m</span>
+            </div>
+            <div class="flex justify-between text-slate-500">
+              <span>Yetkazib berish:</span>
+              <span id="sum-delivery" class="font-bold text-slate-800">0 so‘m</span>
+            </div>
+            <div id="sum-disc-row" class="hidden flex justify-between text-brand-700 font-bold">
+              <span>Chegirma:</span>
+              <span id="sum-disc">-0 so‘m</span>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-2 border-t border-slate-100">
+              <span>Jami to‘lov:</span>
+              <span id="sum-total" class="text-brand-700">0 so‘m</span>
+            </div>
+          </div>
+
+          <button onclick="submitCartOrder()" class="w-full py-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg active:scale-[0.98] transition">
+            🚀 Buyurtmani tasdiqlash
+          </button>
+        </div>
+      </main>
+
+      <!-- ======================================================= -->
+      <!-- 4-TAB: MIJOZ PROFILI                                    -->
+      <!-- ======================================================= -->
+      <main id="view-profile" class="hidden flex-1 px-4 pt-4 pb-28 space-y-4">
+
+        <!-- Profil asosiy kartasi -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm text-center space-y-3">
+          <div class="relative w-24 h-24 mx-auto">
+            <div id="profile-avatar-wrap" class="w-24 h-24 rounded-full overflow-hidden border-4 border-brand-100 shadow-md"></div>
+            <span class="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-brand-600 text-white text-xs font-extrabold flex items-center justify-center border-2 border-white shadow">✓</span>
+          </div>
+          <div>
+            <h2 id="profile-fullname" class="font-display font-extrabold text-lg text-slate-900">Urgutlik Mijoz</h2>
+            <p id="profile-username" class="text-xs font-medium text-slate-400">@foydalanuvchi</p>
+            <p id="profile-phone" class="text-xs font-extrabold text-slate-700 mt-1">+998 (90) 123-45-67</p>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 text-brand-700 border border-brand-200 text-[11px] font-extrabold">
+            ✓ Tasdiqlangan mijoz
+          </div>
+
+          <!-- 3 ta tezkor statistika -->
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-2xl p-2.5">
+              <p id="stat-orders" class="font-display font-extrabold text-base text-slate-900">0</p>
+              <p class="text-[10px] font-semibold text-slate-500">Buyurtmalar</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-2.5">
+              <p id="stat-favs" class="font-display font-extrabold text-base text-slate-900">0</p>
+              <p class="text-[10px] font-semibold text-slate-500">Sevimlilar</p>
+            </div>
+            <div class="bg-amber-50 rounded-2xl p-2.5">
+              <p id="stat-bonus" class="font-display font-extrabold text-base text-amber-700">1 500</p>
+              <p class="text-[10px] font-semibold text-amber-700/80">Bonus ball</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saqlangan manzillar -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+          <h3 class="font-display font-extrabold text-xs text-slate-900 uppercase tracking-wide">📍 Saqlangan manzillar</h3>
+          <div id="profile-addresses-list" class="space-y-2"></div>
+          <form onsubmit="addSavedAddress(event)" class="pt-2 border-t border-slate-100 space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <input id="new-addr-label" required type="text" placeholder="Nomi (Uyim)" class="bg-slate-100 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none" />
+              <input id="new-addr-text" required type="text" placeholder="Urgut, mahalla, ko‘cha, uy" class="col-span-2 bg-slate-100 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-extrabold text-xs transition">+ Manzil qo‘shish</button>
+          </form>
+        </div>
+
+        <!-- Buyurtmalar tarixi -->
+        <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+          <h3 class="font-display font-extrabold text-xs text-slate-900 uppercase tracking-wide">📋 Buyurtmalar tarixi</h3>
+          <div id="profile-orders-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Profilni tahrirlash va Chiqish -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="openEditProfileModal()" class="py-3 rounded-2xl bg-white border border-slate-200 text-slate-800 font-extrabold text-xs shadow-2xs active:scale-95 transition">
+            ✏️ Tahrirlash
+          </button>
+          <button onclick="logoutAndReverify()" class="py-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 font-extrabold text-xs shadow-2xs active:scale-95 transition">
+            🔄 Qayta tasdiqlash
+          </button>
+        </div>
+      </main>
+
+      <!-- PASTKI 4 TALI NAVIGATSIYA (ADMIN YO‘Q) -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-2 grid grid-cols-4 z-40">
+        <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-brand-600 font-extrabold text-[10px]">
+          <span class="text-lg leading-none">🏠</span>
+          <span>Asosiy</span>
+        </button>
+        <button onclick="switchTab('favorites')" id="nav-favorites" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400 font-semibold text-[10px]">
+          <span class="text-lg leading-none">❤️</span>
+          <span>Sevimlilar</span>
+        </button>
+        <button onclick="switchTab('cart')" id="nav-cart" class="relative flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400 font-semibold text-[10px]">
+          <span id="nav-cart-badge" class="hidden absolute top-0 right-5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+          <span class="text-lg leading-none">🛒</span>
+          <span>Savatcha</span>
+        </button>
+        <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400 font-semibold text-[10px]">
+          <span class="text-lg leading-none">👤</span>
+          <span>Profil</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- PROFILNI TAHRIRLASH MODALI -->
+    <div id="edit-profile-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-end justify-center">
+      <div class="anim-slide-up bg-white w-full max-w-[480px] rounded-t-[28px] p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-extrabold text-base text-slate-900">✏️ Profilni tahrirlash</h3>
+          <button onclick="closeEditProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <form onsubmit="saveProfileEdits(event)" class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Ism va familiya</label>
+            <input id="edit-name-input" required type="text" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Telefon raqami</label>
+            <input id="edit-phone-input" required type="tel" oninput="formatUzPhoneInput(this)" maxlength="19" class="w-full bg-slate-100 rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-600/40" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-extrabold text-xs shadow-md">Saqlash</button>
+        </form>
       </div>
     </div>
 
-    <!-- ======================================================= -->
-    <!-- SIMULATED TELEGRAM NATIVE MAIN BUTTON (Bottom Bar)      -->
-    <!-- ======================================================= -->
-    <div id="tg-main-btn-bar" class="hidden absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 z-30">
-      <button id="tg-main-btn" onclick="handleMainButtonClick()" class="w-full py-3.5 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg active:scale-[0.98] transition flex items-center justify-between">
-        <span id="tg-main-btn-left">Savatchani rasmiylashtirish</span>
-        <span id="tg-main-btn-right">0 so‘m</span>
-      </button>
-    </div>
-
-    <!-- ======================================================= -->
-    <!-- CHECKOUT SHEET MODAL                                    -->
-    <!-- ======================================================= -->
-    <div id="checkout-modal" class="hidden absolute inset-0 bg-slate-900/55 backdrop-blur-xs z-40 flex items-end">
-      <div class="bg-white w-full rounded-t-[28px] p-4 max-h-[88%] overflow-y-auto no-scrollbar shadow-2xl space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h3 class="font-display font-extrabold text-base text-slate-900">Buyurtmani tasdiqlash</h3>
-          <button onclick="closeCheckout()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
+    <!-- BUYURTMA TASDIQLANDI MODALI -->
+    <div id="order-confirm-modal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[75] flex items-center justify-center p-4">
+      <div class="anim-pop bg-white w-full max-w-[400px] rounded-3xl p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto no-scrollbar">
+        <div class="text-center space-y-1">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center text-3xl">🎉</div>
+          <h3 class="font-display font-extrabold text-lg text-slate-900">Buyurtma qabul qilindi!</h3>
+          <p class="text-xs text-slate-500">Ma’lumotlar Telegram botga yuborildi. Tez orada kuryer bog‘lanadi.</p>
         </div>
-
-        <div id="checkout-items" class="space-y-2"></div>
-
-        <!-- Phone Input with Telegram Contact Request Button -->
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Telefon raqamingiz</label>
-          <div class="flex gap-2">
-            <input id="checkout-phone" type="text" value="+998 90 123 45 67" class="flex-1 bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
-            <button type="button" onclick="requestTgContact()" class="px-3 py-2 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold shrink-0">
-              📱 Telegramdan
-            </button>
-          </div>
-        </div>
-
-        <!-- Address Note -->
-        <div>
-          <label class="block text-[11px] font-bold text-slate-600 mb-1">Mo‘ljal / Darvoza izohi</label>
-          <input id="checkout-note" type="text" value="Maktab yonidagi yashil darvoza" class="w-full bg-slate-100 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
-        </div>
-
-        <!-- Payment Type Selection -->
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="chk-pay-cash" onclick="setCheckoutPayment('cash')" class="p-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left">
-            <p class="text-xs font-extrabold text-amber-900">💵 Naqd pul</p>
-            <p class="text-[10px] text-amber-700">Kuryerga to‘lash</p>
-          </button>
-          <button type="button" id="chk-pay-card" onclick="setCheckoutPayment('card')" class="p-3 rounded-2xl border-2 border-slate-200 bg-white text-left">
-            <p class="text-xs font-extrabold text-slate-800">💳 Karta (Click/Payme)</p>
-            <p class="text-[10px] text-slate-500">Onlayn to‘lov</p>
-          </button>
-        </div>
-
-        <div class="bg-slate-50 rounded-2xl p-3 text-xs space-y-1">
-          <div class="flex justify-between text-slate-500">
-            <span>Mahsulotlar:</span>
-            <span id="chk-subtotal" class="font-bold text-slate-800">0 so‘m</span>
-          </div>
-          <div class="flex justify-between text-slate-500">
-            <span>Yetkazib berish:</span>
-            <span class="font-bold text-slate-800">12 000 so‘m</span>
-          </div>
-          <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1.5 border-t border-slate-200">
-            <span>Jami:</span>
-            <span id="chk-total">12 000 so‘m</span>
-          </div>
-        </div>
-
-        <button onclick="submitTelegramOrder()" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-sm shadow-lg active:scale-[0.98] transition">
-          🚀 Bot orqali buyurtma berish
-        </button>
-      </div>
-    </div>
-
-    <!-- ======================================================= -->
-    <!-- TELEGRAM BOT SETUP GUIDE MODAL                          -->
-    <!-- ======================================================= -->
-    <div id="bot-guide-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-      <div class="bg-white w-full max-w-[370px] rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[85%] overflow-y-auto no-scrollbar">
-        <div class="flex items-center justify-between">
-          <h3 class="font-display font-extrabold text-base text-slate-900">🤖 Telegram Botga ulash</h3>
-          <button onclick="closeBotGuideModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center">✕</button>
-        </div>
-        <p class="text-xs text-slate-600 leading-relaxed">
-          Ushbu fayl rasmiy <b>Telegram WebApp SDK</b> bilan tayyorlangan. Uni Telegramda ishga tushirish uchun 3 qadam kifoya:
-        </p>
-        <ol class="text-xs text-slate-700 space-y-2 list-decimal pl-4">
-          <li>Ushbu <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold">chaqqon_telegram_miniapp.html</code> faylini bepul HTTPS xostingga (GitHub Pages, Netlify yoki Vercel) joylang.</li>
-          <li>Telegramda <b>@BotFather</b> ga kiring → <b>/mybots</b> → botingiz → <b>Bot Settings</b> → <b>Menu Button</b> → <b>Configure menu button</b>.</li>
-          <li>HTTPS havolani kiriting va tugma nomini <b>«Chaqqon ochish»</b> deb saqlang.</li>
-        </ol>
-        <div class="bg-slate-900 text-emerald-300 rounded-2xl p-3 text-[11px] font-mono overflow-x-auto">
-          <p class="text-slate-400 mb-1">// Botga oxirgi yuborilgan JSON:</p>
-          <pre id="last-bot-payload" class="whitespace-pre-wrap break-all">Hali buyurtma yuborilmadi</pre>
-        </div>
-        <button onclick="copyBotPayload()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-          📋 JSON nusxalash
-        </button>
+        <div id="order-confirm-details" class="bg-brand-50/70 border border-brand-200 rounded-2xl p-3.5 text-xs text-slate-800 space-y-1"></div>
+        <button onclick="closeOrderConfirmModal()" class="w-full py-3.5 rounded-2xl bg-slate-900 text-white font-extrabold text-xs">Tushunarli</button>
       </div>
     </div>
 
   </div>
 
   <script>
-    // =========================================================
-    // 1. TELEGRAM WEBAPP SDK INITIALIZATION
-    // =========================================================
+    // =========================================================================
+    // GITHUB'DA (index.html) TO‘G‘RIDAN-TO‘G‘RI TAHRIRLASH UCHUN MA'LUMOTLAR
+    // Yangi joy, mahsulot, narx yoki promokod qo‘shish uchun faqat shu yerni o‘zgartiring!
+    // =========================================================================
+    const APP_DATA = {
+      settings: {
+        botUsername: "@chaqqon_urgut_bot",
+        defaultDeliveryFee: 12000,
+        courierBaseFee: 15000
+      },
+      promos: [
+        { code: "URGUT10", type: "percent", value: 10 },       // 10% chegirma
+        { code: "CHAQQON5", type: "fixed", value: 5000 },      // 5 000 so‘m chegirma
+        { code: "BEPUL", type: "free_delivery", value: 0 }     // Bepul yetkazib berish
+      ],
+      places: [
+        // --- OVQAT BUYURTMA QILISH ---
+        {
+          id: "pl_1",
+          category: "ovqat",
+          name: "Urgut Tandir Somsa",
+          location: "Chor Chinor",
+          address: "Chor Chinor ko‘chasi, 14-uy",
+          deliveryTime: "20-25 daq",
+          deliveryFee: 12000,
+          rating: 4.9,
+          image: "https://placehold.co/600x360/008B55/FFFFFF?text=Urgut+Tandir+Somsa"
+        },
+        {
+          id: "pl_2",
+          category: "ovqat",
+          name: "Chor Chinor Milliy Taomlar",
+          location: "Urgut markazi",
+          address: "Navoiy ko‘chasi, 32-uy",
+          deliveryTime: "25-35 daq",
+          deliveryFee: 12000,
+          rating: 4.8,
+          image: "https://placehold.co/600x360/047857/FFFFFF?text=Chor+Chinor+Milliy+Taomlar"
+        },
+        {
+          id: "pl_3",
+          category: "ovqat",
+          name: "Urgut Burger",
+          location: "Urgut markazi",
+          address: "Mustaqillik maydoni yonida",
+          deliveryTime: "20-30 daq",
+          deliveryFee: 10000,
+          rating: 4.7,
+          image: "https://placehold.co/600x360/D97706/FFFFFF?text=Urgut+Burger"
+        },
+        // --- BOZORLIK QILISH ---
+        {
+          id: "pl_4",
+          category: "bozorlik",
+          name: "Urgut Dehqon Bozori",
+          location: "Urgut markazi",
+          address: "Yangi Bozor, 4-qator",
+          deliveryTime: "25-35 daq",
+          deliveryFee: 14000,
+          rating: 4.8,
+          image: "https://placehold.co/600x360/EA580C/FFFFFF?text=Urgut+Dehqon+Bozori"
+        },
+        {
+          id: "pl_5",
+          category: "bozorlik",
+          name: "Baraka Market",
+          location: "Pochvon",
+          address: "Pochvon MFY markazi",
+          deliveryTime: "15-25 daq",
+          deliveryFee: 10000,
+          rating: 4.9,
+          image: "https://placehold.co/600x360/059669/FFFFFF?text=Baraka+Market"
+        },
+        {
+          id: "pl_6",
+          category: "bozorlik",
+          name: "Shifo 24/7 Dorixona",
+          location: "Urgut markazi",
+          address: "Markaziy shifoxona ro‘parasi",
+          deliveryTime: "15-20 daq",
+          deliveryFee: 10000,
+          rating: 4.9,
+          image: "https://placehold.co/600x360/2563EB/FFFFFF?text=Shifo+24/7+Dorixona"
+        }
+      ],
+      products: [
+        { id: "pr_1", placeId: "pl_1", name: "Go‘shtli Tandir Somsa", price: 15000, desc: "Katta, sersuv qo‘y go‘shtli tandir somsa", image: "https://placehold.co/300x300/008B55/FFFFFF?text=Tandir+Somsa" },
+        { id: "pr_2", placeId: "pl_1", name: "Ko‘k Somsa (2 dona)", price: 14000, desc: "Yangi ko‘katli, tandirdan issiq", image: "https://placehold.co/300x300/059669/FFFFFF?text=Kok+Somsa" },
+        { id: "pr_3", placeId: "pl_2", name: "Urgut Zig‘ir Palovi", price: 35000, desc: "Qazi, bedana tuxum va achichuk bilan", image: "https://placehold.co/300x300/047857/FFFFFF?text=Urgut+Palov" },
+        { id: "pr_4", placeId: "pl_2", name: "Qiyma Shashlik (2 six)", price: 38000, desc: "Yumshoq mol go‘shti va piyoz bilan", image: "https://placehold.co/300x300/065F46/FFFFFF?text=Shashlik" },
+        { id: "pr_5", placeId: "pl_3", name: "Chizburger Kombo", price: 36000, desc: "Chizburger, kartoshka fri va kola", image: "https://placehold.co/300x300/D97706/FFFFFF?text=Chizburger" },
+        { id: "pr_6", placeId: "pl_3", name: "Tovuqli Lavash", price: 28000, desc: "Pishloq va maxsus sous bilan", image: "https://placehold.co/300x300/B45309/FFFFFF?text=Lavash" },
+        { id: "pr_7", placeId: "pl_4", name: "Yangi Meva Savati (3 kg)", price: 45000, desc: "Urgut olmasi, uzum va saralangan mevalar", image: "https://placehold.co/300x300/EA580C/FFFFFF?text=Meva+Savati" },
+        { id: "pr_8", placeId: "pl_4", name: "Sabzavotlar To‘plami (5 kg)", price: 32000, desc: "Kartoshka, piyoz, sabzi va pomidor", image: "https://placehold.co/300x300/C2410C/FFFFFF?text=Sabzavot" },
+        { id: "pr_9", placeId: "pl_5", name: "Kundalik Oziq-ovqat", price: 65000, desc: "Non, sut, tuxum, kungaboqar yog‘i va choy", image: "https://placehold.co/300x300/059669/FFFFFF?text=Oziq-ovqat" },
+        { id: "pr_10", placeId: "pl_6", name: "Oilaviy Dorixona To‘plami", price: 48000, desc: "Isitma tushiruvchi, bint, plastir, antiseptik", image: "https://placehold.co/300x300/2563EB/FFFFFF?text=Dorixona" }
+      ]
+    };
+
+    // =========================================================================
+    // STATE VA LOCALSTORAGE
+    // =========================================================================
+    const STORE_KEYS = {
+      profile: 'chaqqon_client_profile_v1',
+      favs: 'chaqqon_client_favs_v1',
+      addrs: 'chaqqon_client_addrs_v1',
+      orders: 'chaqqon_client_orders_v1'
+    };
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    const isInsideTelegram = Boolean(tg && tg.initData && tg.initData.length > 0);
+    const isInsideTg = Boolean(tg && tg.initData && tg.initData.length > 0);
 
-    function initTelegramWebApp() {
-      if (!tg) return;
+    let userProfile = loadStore(STORE_KEYS.profile, null);
+    let favorites = loadStore(STORE_KEYS.favs, { places: ['pl_1'], products: ['pr_1'] });
+    let savedAddresses = loadStore(STORE_KEYS.addrs, [
+      { id: 'a1', label: 'Uyim', text: 'Urgut markazi, Navoiy ko‘chasi, 18-uy' },
+      { id: 'a2', label: 'Ishxonam', text: 'Chor Chinor MFY, 4-uy' }
+    ]);
+    let orderHistory = loadStore(STORE_KEYS.orders, []);
+
+    let currentTab = 'home';
+    let currentServiceCat = 'ovqat';
+    let currentPlaceId = null;
+    let selectedUrgutLocation = 'Urgut markazi';
+
+    // Cart state
+    let cart = {};
+    let cartTimeMode = 'now';
+    let cartPayment = 'Naqd pul';
+    let cartPromo = null;
+
+    // Courier dispatch state
+    const CARGO_LIST = ['Hujjat', 'Kalit', 'Yuk', 'Sovg‘a'];
+    let cdCargo = 'Hujjat';
+    let cdTimeMode = 'now';
+    let cdPayment = 'Naqd pul';
+    let cdPromo = null;
+
+    // Auth / OTP state
+    let pendingPhone = '';
+    let generatedOtp = '';
+    let otpInterval = null;
+
+    function loadStore(key, fallback) {
       try {
-        tg.ready();
-        tg.expand();
-        if (tg.setHeaderColor) tg.setHeaderColor('#008751');
-        if (tg.setBackgroundColor) tg.setBackgroundColor('#F4F5F7');
+        const raw = localStorage.getItem(key);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return fallback ? JSON.parse(JSON.stringify(fallback)) : null;
+    }
 
-        // Hide simulated browser chrome when running inside actual Telegram
-        if (isInsideTelegram) {
-          document.getElementById('tg-simulated-chrome').classList.add('hidden');
-          document.getElementById('tma-shell').classList.remove('sm:rounded-[34px]', 'sm:border', 'sm:h-[820px]');
-          document.getElementById('tma-shell').classList.add('h-screen');
-          document.getElementById('tg-env-badge').textContent = 'Telegram Live ✓';
-        }
-
-        // Read Telegram User Info automatically
-        const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-        if (user) {
-          const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
-          document.getElementById('tg-user-greeting').textContent = `Salom, ${fullName}!`;
-          state.courierProfile.name = fullName;
-          if (user.photo_url) {
-            state.courierProfile.avatar = user.photo_url;
-          }
-        }
-
-        // Wire Telegram Native MainButton
-        if (tg.MainButton) {
-          tg.MainButton.onClick(() => handleMainButtonClick());
-        }
-        if (tg.BackButton) {
-          tg.BackButton.onClick(() => closeCheckout());
-        }
-      } catch (err) {
-        console.warn('Telegram SDK fallback mode:', err);
-      }
+    function saveStore(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
     function haptic(type = 'light') {
@@ -562,673 +921,1037 @@
       } catch (_) {}
     }
 
-    // =========================================================
-    // 2. APPLICATION STATE
-    // =========================================================
-    const state = {
-      role: 'customer', // 'customer' | 'courier'
-      courierSubTab: 'orders', // 'orders' | 'earnings' | 'profile'
-      courierOnline: true,
-      payFilter: 'all',
-      selectedCat: 'all',
-      checkoutPayment: 'cash',
-      lastBotPayload: null,
-      cart: {}, // { itemId: qty }
-      customerOrderStatus: null, // null | 0 | 1 | 2 | 3
-      activeOrder: null,
-      activeStep: 0,
-      courierProfile: {
-        name: 'Jasurbek Karimov',
-        phone: '+998 93 456 78 90',
-        avatar: 'https://placehold.co/200x200/008751/FFFFFF?text=JK',
-        vehicleType: 'Skuter',
-        vehicleIcon: '🛵',
-        vehicleModel: 'Tank 150cc — Yashil',
-        vehiclePlate: '30 A 775 DA'
-      },
-      earnings: {
-        total: 45000,
-        count: 3,
-        cash: 125000,
-        card: 30000
-      },
-      catalog: [
-        { id: 1, cat: 'ovqat', shop: 'Chor Chinor Somsa', name: 'Tandir Somsa', price: 15000, emoji: '🥟' },
-        { id: 2, cat: 'ovqat', shop: 'Urgut Osh Markazi', name: 'Urgut Palov', price: 35000, emoji: '🍲' },
-        { id: 3, cat: 'bozor', shop: 'Urgut Bozor', name: 'Suzani to‘plam', price: 120000, emoji: '🧵' },
-        { id: 4, cat: 'dori', shop: 'Shifo 24/7', name: 'Dorixona to‘plami', price: 48000, emoji: '💊' },
-        { id: 5, cat: 'ovqat', shop: 'Urgut Shashlik', name: 'Qiyma Shashlik', price: 22000, emoji: '🍢' },
-        { id: 6, cat: 'bozor', shop: 'Baraka Market', name: 'Meva savati', price: 42000, emoji: '🍎' }
-      ],
-      orders: [
-        {
-          id: 'TG-401',
-          pickup: 'Chor Chinor Somsa',
-          dropoff: 'Navoiy ko‘chasi, 18-uy',
-          note: 'Oq darvoza',
-          items: '4x Tandir Somsa',
-          distance: '1.8 km',
-          payment: 'cash',
-          amount: 72000,
-          payout: 15000,
-          fromUser: false
-        },
-        {
-          id: 'TG-402',
-          pickup: 'Urgut Bozor • 4-qator',
-          dropoff: 'G‘us qishlog‘i markazi',
-          note: 'Maktab oldida',
-          items: '1x Suzani to‘plam',
-          distance: '4.1 km',
-          payment: 'card',
-          amount: 132000,
-          payout: 22000,
-          fromUser: false
-        },
-        {
-          id: 'TG-403',
-          pickup: 'Shifo 24/7 Dorixona',
-          dropoff: 'Beshkapa MFY, 7-uy',
-          note: 'Tezroq yetkazing',
-          items: '1x Dorixona to‘plami',
-          distance: '2.4 km',
-          payment: 'cash',
-          amount: 60000,
-          payout: 14000,
-          fromUser: false
-        }
-      ]
-    };
-
-    // =========================================================
-    // 3. HELPERS
-    // =========================================================
     function formatSum(n) {
-      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
+      return Number(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' so‘m';
     }
 
-    let toastTimeout;
-    function showToast(msg, icon = '✅') {
-      document.getElementById('toast-msg').textContent = msg;
+    // Toast Notification
+    let toastTimer;
+    function showToast(text, icon = '✅', title = '') {
+      document.getElementById('toast-text').textContent = text;
       document.getElementById('toast-icon').textContent = icon;
+      const titleEl = document.getElementById('toast-title');
+      if (title) {
+        titleEl.textContent = title;
+        titleEl.classList.remove('hidden');
+      } else {
+        titleEl.classList.add('hidden');
+      }
       document.getElementById('toast-wrap').classList.remove('hidden');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         document.getElementById('toast-wrap').classList.add('hidden');
-      }, 2600);
+      }, title ? 5500 : 2600);
     }
 
-    function handleBackOrClose() {
-      const checkoutOpen = !document.getElementById('checkout-modal').classList.contains('hidden');
-      if (checkoutOpen) {
-        closeCheckout();
-      } else if (isInsideTelegram && tg) {
-        tg.close();
-      } else {
-        showToast('Telegramda bu tugma Mini Ilovani yopadi', 'ℹ️');
-      }
-    }
-
-    // =========================================================
-    // 4. ROLE SWITCHER
-    // =========================================================
-    function switchRole(role) {
-      haptic('selection');
-      state.role = role;
-      const custView = document.getElementById('view-customer');
-      const courView = document.getElementById('view-courier');
-      const custBtn = document.getElementById('role-btn-customer');
-      const courBtn = document.getElementById('role-btn-courier');
-
-      if (role === 'customer') {
-        custView.classList.remove('hidden');
-        courView.classList.add('hidden');
-        courView.classList.remove('flex');
-        custBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition-all bg-white text-brand-700 shadow-xs flex items-center justify-center gap-1.5';
-        courBtn.className = 'py-2 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5';
-        renderCatalog();
-        syncTelegramMainButton();
-      } else {
-        custView.classList.add('hidden');
-        courView.classList.remove('hidden');
-        courView.classList.add('flex');
-        courBtn.className = 'py-2 rounded-xl text-xs font-extrabold transition-all bg-white text-brand-700 shadow-xs flex items-center justify-center gap-1.5';
-        custBtn.className = 'py-2 rounded-xl text-xs font-bold transition-all text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5';
-        hideTelegramMainButton();
-        renderCourierOrders();
-        renderCourierProfileUI();
-      }
-    }
-
-    // =========================================================
-    // 5. CUSTOMER CATALOG & TELEGRAM MAIN BUTTON
-    // =========================================================
-    function filterCatalog(cat) {
-      haptic('selection');
-      state.selectedCat = cat;
-      document.querySelectorAll('.tcat-btn').forEach(btn => {
-        if (btn.dataset.tcat === cat) {
-          btn.className = 'tcat-btn px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap bg-brand-600 text-white shadow-2xs';
-        } else {
-          btn.className = 'tcat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-white text-slate-700 border border-slate-200';
-        }
-      });
-      renderCatalog();
-    }
-
-    function renderCatalog() {
-      const items = state.catalog.filter(i => state.selectedCat === 'all' || i.cat === state.selectedCat);
-      const grid = document.getElementById('tma-catalog-grid');
-
-      grid.innerHTML = items.map(item => {
-        const qty = state.cart[item.id] || 0;
-        const actionHtml = qty === 0
-          ? `<button onclick="changeQty(${item.id}, 1)" class="w-full py-2 rounded-xl bg-brand-50 hover:bg-brand-600 hover:text-white text-brand-700 font-extrabold text-xs transition active:scale-95">+ Qo‘shish</button>`
-          : `<div class="flex items-center justify-between bg-brand-600 text-white rounded-xl p-1">
-               <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white/20 font-extrabold text-sm flex items-center justify-center">−</button>
-               <span class="text-xs font-extrabold">${qty}</span>
-               <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white/20 font-extrabold text-sm flex items-center justify-center">+</button>
-             </div>`;
-
-        return `
-          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
-            <div>
-              <div class="h-20 rounded-xl bg-slate-100 flex items-center justify-center text-4xl mb-2.5">${item.emoji}</div>
-              <p class="text-[10px] font-bold text-brand-600 truncate">${item.shop}</p>
-              <h4 class="text-xs font-extrabold text-slate-900 truncate">${item.name}</h4>
-              <p class="text-xs font-extrabold text-slate-700 mt-0.5 mb-2.5">${formatSum(item.price)}</p>
-            </div>
-            ${actionHtml}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function changeQty(itemId, delta) {
-      haptic('light');
-      const next = (state.cart[itemId] || 0) + delta;
-      if (next <= 0) delete state.cart[itemId];
-      else state.cart[itemId] = next;
-      renderCatalog();
-      syncTelegramMainButton();
-    }
-
-    function getCartStats() {
-      let count = 0;
-      let subtotal = 0;
-      Object.entries(state.cart).forEach(([id, qty]) => {
-        const item = state.catalog.find(i => i.id === Number(id));
-        if (item) {
-          count += qty;
-          subtotal += item.price * qty;
-        }
-      });
-      return { count, subtotal };
-    }
-
-    function syncTelegramMainButton() {
-      const { count, subtotal } = getCartStats();
-      const simBar = document.getElementById('tg-main-btn-bar');
-
-      if (state.role !== 'customer' || count === 0) {
-        hideTelegramMainButton();
-        return;
-      }
-
-      if (isInsideTelegram && tg && tg.MainButton) {
-        tg.MainButton.setText(`Buyurtma (${count}) • ${formatSum(subtotal)}`);
-        tg.MainButton.setParams({ color: '#008751', text_color: '#FFFFFF' });
-        tg.MainButton.show();
-        simBar.classList.add('hidden');
-      } else {
-        document.getElementById('tg-main-btn-left').textContent = `Savatcha (${count} ta)`;
-        document.getElementById('tg-main-btn-right').textContent = formatSum(subtotal);
-        simBar.classList.remove('hidden');
-      }
-    }
-
-    function hideTelegramMainButton() {
-      document.getElementById('tg-main-btn-bar').classList.add('hidden');
-      if (isInsideTelegram && tg && tg.MainButton) {
-        tg.MainButton.hide();
-      }
-    }
-
-    function handleMainButtonClick() {
-      openCheckout();
-    }
-
-    function openCheckout() {
-      haptic('light');
-      const { subtotal } = getCartStats();
-      const list = document.getElementById('checkout-items');
-
-      list.innerHTML = Object.entries(state.cart).map(([id, qty]) => {
-        const item = state.catalog.find(i => i.id === Number(id));
-        return `
-          <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl text-xs">
-            <span class="font-bold text-slate-800">${item.emoji} ${item.name} × ${qty}</span>
-            <span class="font-extrabold text-slate-900">${formatSum(item.price * qty)}</span>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('chk-subtotal').textContent = formatSum(subtotal);
-      document.getElementById('chk-total').textContent = formatSum(subtotal + 12000);
-      document.getElementById('checkout-modal').classList.remove('hidden');
-      if (isInsideTelegram && tg && tg.BackButton) tg.BackButton.show();
-    }
-
-    function closeCheckout() {
-      document.getElementById('checkout-modal').classList.add('hidden');
-      if (isInsideTelegram && tg && tg.BackButton) tg.BackButton.hide();
-    }
-
-    function setCheckoutPayment(type) {
-      haptic('selection');
-      state.checkoutPayment = type;
-      const cashBtn = document.getElementById('chk-pay-cash');
-      const cardBtn = document.getElementById('chk-pay-card');
-      if (type === 'cash') {
-        cashBtn.className = 'p-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left';
-        cardBtn.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left';
-      } else {
-        cardBtn.className = 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left';
-        cashBtn.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left';
-      }
-    }
-
-    function requestTgContact() {
-      haptic('light');
-      if (isInsideTelegram && tg && tg.requestContact) {
-        tg.requestContact((ok) => {
-          if (ok) showToast('Telegram raqamingiz tasdiqlandi 📱', '✅');
-        });
-      } else {
-        document.getElementById('checkout-phone').value = '+998 93 777 12 34';
-        showToast('Telegram raqami avtomatik to‘ldirildi', '📱');
-      }
-    }
-
-    function submitTelegramOrder() {
-      const { subtotal } = getCartStats();
-      if (subtotal === 0) return;
-      haptic('success');
-
-      const total = subtotal + 12000;
-      const location = document.getElementById('customer-location-select').value;
-      const phone = document.getElementById('checkout-phone').value;
-      const note = document.getElementById('checkout-note').value;
-
-      const itemsArr = Object.entries(state.cart).map(([id, qty]) => {
-        const item = state.catalog.find(i => i.id === Number(id));
-        return { name: item.name, shop: item.shop, qty, price: item.price };
-      });
-
-      const orderId = 'TG-' + Math.floor(500 + Math.random() * 499);
-      const payload = {
-        action: 'new_order',
-        order_id: orderId,
-        district: 'Urgut',
-        location,
-        phone,
-        note,
-        payment: state.checkoutPayment,
-        total_uzs: total,
-        items: itemsArr
-      };
-
-      // Save payload for bot guide preview
-      state.lastBotPayload = payload;
-      document.getElementById('last-bot-payload').textContent = JSON.stringify(payload, null, 2);
-
-      // Send data to Telegram Bot if launched via KeyboardButton WebApp
-      try {
-        if (isInsideTelegram && tg && tg.sendData) {
-          tg.sendData(JSON.stringify(payload));
-        }
-      } catch (_) {}
-
-      // Push live into Courier tab
-      state.orders.unshift({
-        id: orderId,
-        pickup: itemsArr[0].shop,
-        dropoff: `Urgut, ${location}`,
-        note: `${note} (${phone})`,
-        items: itemsArr.map(i => `${i.qty}x ${i.name}`).join(', '),
-        distance: '2.0 km',
-        payment: state.checkoutPayment,
-        amount: total,
-        payout: 16000,
-        fromUser: true
-      });
-
-      state.cart = {};
-      state.customerOrderStatus = 0;
-      closeCheckout();
-      renderCatalog();
-      syncTelegramMainButton();
-      updateLiveOrderBanner();
-      showToast(`Buyurtma #${orderId} botga va kuryerlarga yuborildi!`, '🚀');
-    }
-
-    function updateLiveOrderBanner() {
-      const banner = document.getElementById('tma-live-order-banner');
-      const title = document.getElementById('tma-live-order-title');
-      const sub = document.getElementById('tma-live-order-sub');
-      const assigned = document.getElementById('tma-assigned-courier');
-
-      if (state.customerOrderStatus === null) {
-        banner.classList.add('hidden');
-        return;
-      }
-
-      banner.classList.remove('hidden');
-      const statuses = [
-        ['Buyurtma qabul qilindi', 'Kuryerlar lentasiga tushdi...'],
-        ['Kuryer biriktirildi', 'Buyurtmangizni olishga ketmoqda'],
-        ['Kuryer yo‘lda 🛵', 'Tez orada eshigingizda bo‘ladi'],
-        ['Yetkazib berildi ✅', 'Chaqqon xizmatidan foydalanganingiz uchun rahmat!']
-      ];
-      title.textContent = statuses[state.customerOrderStatus][0];
-      sub.textContent = statuses[state.customerOrderStatus][1];
-
-      if (state.customerOrderStatus >= 1) {
-        const p = state.courierProfile;
-        assigned.classList.remove('hidden');
-        document.getElementById('tma-track-avatar').src = p.avatar;
-        document.getElementById('tma-track-name').textContent = `${p.name} • ${p.phone}`;
-        document.getElementById('tma-track-vehicle').textContent = `${p.vehicleIcon} ${p.vehicleType} (${p.vehicleModel})`;
-        document.getElementById('tma-track-plate').textContent = p.vehiclePlate;
-      } else {
-        assigned.classList.add('hidden');
-      }
-    }
-
-    // =========================================================
-    // 6. COURIER MINI APP LOGIC (ONLINE/OFFLINE, CASH/CARD, PROFILE)
-    // =========================================================
-    function toggleOnline() {
-      haptic('medium');
-      state.courierOnline = !state.courierOnline;
-      const btn = document.getElementById('tma-online-btn');
-      const ping = document.getElementById('tma-online-ping');
-      const dot = document.getElementById('tma-online-dot');
-      const text = document.getElementById('tma-online-text');
-
-      if (state.courierOnline) {
-        btn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl font-extrabold text-xs tracking-wide transition-all active:scale-95 bg-brand-600 text-white shadow-sm shrink-0';
-        ping.classList.remove('hidden');
-        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-white';
-        text.textContent = 'ONLAYN';
-        showToast('Siz ONLAYN rejimdasiz — zakazlar ko‘rinmoqda', '🟢');
-      } else {
-        btn.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl font-extrabold text-xs tracking-wide transition-all active:scale-95 bg-slate-200 text-slate-700 shadow-sm shrink-0';
-        ping.classList.add('hidden');
-        dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500';
-        text.textContent = 'OFLAYN';
-        showToast('Siz OFLAYN rejimdasiz — zakazlar yashirildi', '⏸️');
-      }
-      renderCourierOrders();
-    }
-
-    function switchCourierSubTab(tab) {
-      haptic('selection');
-      state.courierSubTab = tab;
-      ['orders', 'earnings', 'profile'].forEach(t => {
-        document.getElementById(`cview-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`csub-${t}`);
-        btn.className = t === tab
-          ? 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-brand-50 text-brand-700'
-          : 'flex-1 py-1.5 rounded-xl text-xs font-bold text-slate-500';
-      });
-      if (tab === 'orders') renderCourierOrders();
-      if (tab === 'earnings') renderCourierEarnings();
-      if (tab === 'profile') renderCourierProfileUI();
-    }
-
-    function setPayFilter(f) {
-      haptic('selection');
-      state.payFilter = f;
-      document.getElementById('pfilter-all').className = f === 'all'
-        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 text-white whitespace-nowrap'
-        : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 whitespace-nowrap';
-      document.getElementById('pfilter-cash').className = f === 'cash'
-        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 text-white whitespace-nowrap'
-        : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-amber-700 border border-amber-200 whitespace-nowrap';
-      document.getElementById('pfilter-card').className = f === 'card'
-        ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold bg-blue-600 text-white whitespace-nowrap'
-        : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-blue-700 border border-blue-200 whitespace-nowrap';
-      renderCourierOrders();
-    }
-
-    function renderCourierOrders() {
-      const activeBox = document.getElementById('tma-active-order-box');
-      const offlineBox = document.getElementById('tma-offline-box');
-      const filters = document.getElementById('tma-courier-filters');
-      const list = document.getElementById('tma-orders-list');
-
-      // Render Active Order if present
-      if (state.activeOrder) {
-        const o = state.activeOrder;
-        const isCash = o.payment === 'cash';
-        const stepLabels = [
-          '📍 Olish nuqtasiga yetdim',
-          '📦 Buyurtmani oldim (Yo‘ldaman)',
-          isCash ? `✅ Naqd (${formatSum(o.amount)}) oldim va topshirdim` : '✅ Mijozga topshirdim'
-        ];
-        activeBox.classList.remove('hidden');
-        activeBox.innerHTML = `
-          <div class="bg-white rounded-3xl p-4 border-2 ${isCash ? 'border-amber-400' : 'border-blue-500'} shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg ${isCash ? 'bg-amber-500 text-white' : 'bg-blue-600 text-white'}">
-                ${isCash ? '💵 NAQD: ' + formatSum(o.amount) : '💳 KARTA • TO‘LANGAN'}
-              </span>
-              <span class="text-xs font-extrabold text-brand-700">+${formatSum(o.payout)}</span>
-            </div>
-            <div class="space-y-1.5 text-xs">
-              <p><span class="text-slate-400 font-semibold">Olish:</span> <b class="text-slate-900">${o.pickup}</b></p>
-              <p><span class="text-slate-400 font-semibold">Mijoz:</span> <b class="text-slate-900">${o.dropoff}</b></p>
-              <p class="text-[11px] text-slate-500">Izoh: ${o.note} • ${o.items}</p>
-            </div>
-            <button onclick="advanceOrderStep()" class="w-full py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs shadow-md active:scale-[0.98] transition">
-              ${stepLabels[state.activeStep]}
-            </button>
-          </div>
-        `;
-      } else {
-        activeBox.classList.add('hidden');
-      }
-
-      if (!state.courierOnline) {
-        offlineBox.classList.remove('hidden');
-        filters.classList.add('hidden');
-        list.classList.add('hidden');
-        return;
-      }
-
-      offlineBox.classList.add('hidden');
-      filters.classList.remove('hidden');
-      list.classList.remove('hidden');
-
-      const filtered = state.orders.filter(o => state.payFilter === 'all' || o.payment === state.payFilter);
-      if (filtered.length === 0) {
-        list.innerHTML = `<div class="bg-white rounded-2xl p-5 text-center text-xs font-bold text-slate-500 border border-slate-200/80">Bu turdagi buyurtmalar yo‘q</div>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(o => {
-        const isCash = o.payment === 'cash';
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-2xs border-l-[6px] ${isCash ? 'border-l-amber-500' : 'border-l-blue-600'}">
-            <div class="px-3.5 py-2 flex items-center justify-between ${isCash ? 'bg-amber-50/80 border-b border-amber-100' : 'bg-blue-50/80 border-b border-blue-100'}">
-              <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold text-white ${isCash ? 'bg-amber-500' : 'bg-blue-600'}">
-                  ${isCash ? '💵 NAQD PUL' : '💳 KARTA • TO‘LANGAN'}
-                </span>
-                ${o.fromUser ? '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-extrabold">YANGI</span>' : ''}
-              </div>
-              <span class="text-xs font-extrabold text-brand-700">+${formatSum(o.payout)}</span>
-            </div>
-            <div class="p-3.5 space-y-2.5">
-              <div class="text-xs space-y-1">
-                <div class="flex justify-between gap-2">
-                  <span class="font-extrabold text-slate-900 truncate">🟢 ${o.pickup}</span>
-                  <span class="text-[11px] text-slate-400 shrink-0">${o.distance}</span>
-                </div>
-                <p class="font-semibold text-slate-600 truncate">🔴 ${o.dropoff}</p>
-              </div>
-              <div class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between ${isCash ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-blue-50 text-blue-800 border border-blue-200'}">
-                <span>${isCash ? 'Mijozdan naqd olish:' : '✅ Onlayn to‘langan (pul olinmaydi)'}</span>
-                ${isCash ? `<span class="font-extrabold">${formatSum(o.amount)}</span>` : ''}
-              </div>
-              <button onclick="takeOrder('${o.id}')" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs active:scale-[0.98] transition">
-                Zakazni olish
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function takeOrder(id) {
-      if (state.activeOrder) {
-        haptic('warning');
-        showToast('Avval joriy faol zakazni yakunlang!', '⚠️');
-        return;
-      }
-      const idx = state.orders.findIndex(o => o.id === id);
-      if (idx === -1) return;
-      haptic('success');
-      state.activeOrder = state.orders.splice(idx, 1)[0];
-      state.activeStep = 0;
-      if (state.activeOrder.fromUser) {
-        state.customerOrderStatus = 1;
-        updateLiveOrderBanner();
-      }
-      showToast(`Zakaz #${id} qabul qilindi!`, '🛵');
-      renderCourierOrders();
-    }
-
-    function advanceOrderStep() {
-      if (!state.activeOrder) return;
-      haptic('medium');
-      if (state.activeStep < 2) {
-        state.activeStep++;
-        if (state.activeOrder.fromUser && state.activeStep === 2) {
-          state.customerOrderStatus = 2;
-          updateLiveOrderBanner();
-        }
-        renderCourierOrders();
-      } else {
-        const done = state.activeOrder;
-        state.earnings.total += done.payout;
-        state.earnings.count += 1;
-        if (done.payment === 'cash') state.earnings.cash += done.amount;
-        else state.earnings.card += done.payout;
-        if (done.fromUser) {
-          state.customerOrderStatus = 3;
-          updateLiveOrderBanner();
-        }
-        state.activeOrder = null;
-        state.activeStep = 0;
-        haptic('success');
-        showToast(`Zakaz yakunlandi! +${formatSum(done.payout)}`, '🎉');
-        renderCourierOrders();
-        renderCourierEarnings();
-      }
-    }
-
-    function renderCourierEarnings() {
-      document.getElementById('tma-earn-total').textContent = formatSum(state.earnings.total);
-      document.getElementById('tma-earn-count').textContent = `${state.earnings.count} ta`;
-      document.getElementById('tma-earn-cash').textContent = formatSum(state.earnings.cash);
-      document.getElementById('tma-earn-card').textContent = formatSum(state.earnings.card);
-    }
-
-    function renderCourierProfileUI() {
-      const p = state.courierProfile;
-      document.getElementById('courier-mini-name').textContent = p.name;
-      document.getElementById('courier-mini-vehicle').textContent = `${p.vehicleIcon} ${p.vehicleType} • ${p.vehiclePlate}`;
-      document.getElementById('cprof-avatar').src = p.avatar;
-      document.getElementById('cprof-name').textContent = p.name;
-      document.getElementById('cprof-phone').textContent = p.phone;
-      document.getElementById('cprof-vbadge').textContent = `${p.vehicleIcon} ${p.vehicleType}`;
-      document.getElementById('cprof-plate').textContent = p.vehiclePlate;
-
-      document.getElementById('in-cname').value = p.name;
-      document.getElementById('in-cphone').value = p.phone;
-      document.getElementById('in-cvtype').value = `${p.vehicleType}|${p.vehicleIcon}`;
-      document.getElementById('in-cmodel').value = p.vehicleModel;
-      document.getElementById('in-cplate').value = p.vehiclePlate;
-      updateLiveOrderBanner();
-    }
-
-    function uploadCourierPhoto(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        state.courierProfile.avatar = ev.target.result;
-        document.getElementById('cprof-avatar').src = ev.target.result;
-        showToast('Rasm yuklandi', '📷');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function saveCourierMiniProfile() {
-      const name = document.getElementById('in-cname').value.trim();
-      const phone = document.getElementById('in-cphone').value.trim();
-      const [vtype, vicon] = document.getElementById('in-cvtype').value.split('|');
-      const model = document.getElementById('in-cmodel').value.trim();
-      const plate = document.getElementById('in-cplate').value.trim().toUpperCase();
-
-      if (!name || !phone) {
-        haptic('warning');
-        showToast('Ism va telefon raqamini kiriting', '⚠️');
-        return;
-      }
-
-      state.courierProfile.name = name;
-      state.courierProfile.phone = phone;
-      state.courierProfile.vehicleType = vtype;
-      state.courierProfile.vehicleIcon = vicon;
-      state.courierProfile.vehicleModel = model || vtype;
-      state.courierProfile.vehiclePlate = plate || 'Raqamsiz';
-
-      haptic('success');
-      renderCourierProfileUI();
-      showToast('Kuryer profili saqlandi!', '✅');
-    }
-
-    // =========================================================
-    // 7. BOT SETUP GUIDE MODAL & CLIPBOARD
-    // =========================================================
-    function openBotGuideModal() {
-      document.getElementById('bot-guide-modal').classList.remove('hidden');
-    }
-
-    function closeBotGuideModal() {
-      document.getElementById('bot-guide-modal').classList.add('hidden');
-    }
-
-    function copyBotPayload() {
-      const text = document.getElementById('last-bot-payload').textContent;
+    function copyText(text, msg) {
       const ta = document.createElement('textarea');
       ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      showToast('JSON nusxalandi!', '📋');
+      haptic('success');
+      showToast(msg || 'Nusxalandi!', '📋');
     }
 
-    // Boot
-    initTelegramWebApp();
-    renderCatalog();
-    renderCourierOrders();
-    renderCourierEarnings();
-    renderCourierProfileUI();
+    // =========================================================================
+    // TELEGRAM USER & AVATAR HELPER
+    // =========================================================================
+    function getTelegramUserRaw() {
+      const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+      if (u) {
+        const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'Urgutlik Mijoz';
+        return {
+          id: u.id,
+          fullName,
+          username: u.username ? '@' + u.username : '@telegram_user',
+          photoUrl: u.photo_url || ''
+        };
+      }
+      return {
+        id: 100001,
+        fullName: 'Urgutlik Mijoz',
+        username: '@urgut_mijoz',
+        photoUrl: ''
+      };
+    }
+
+    function renderAvatarHTML(name, photoUrl, sizeClass = 'text-base') {
+      const initials = (name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      if (photoUrl) {
+        return `<img src="${photoUrl}" onerror="this.outerHTML='<div class=\\'w-full h-full bg-brand-600 text-white font-display font-extrabold ${sizeClass} flex items-center justify-center\\'>${initials}</div>'" alt="${name}" class="w-full h-full object-cover" />`;
+      }
+      return `<div class="w-full h-full bg-brand-600 text-white font-display font-extrabold ${sizeClass} flex items-center justify-center">${initials}</div>`;
+    }
+
+    // Uzbekistan phone formatter: +998 (XX) XXX-XX-XX
+    function formatUzPhoneInput(input) {
+      let digits = input.value.replace(/\D/g, '');
+      if (!digits.startsWith('998')) {
+        digits = '998' + digits.replace(/^998/, '');
+      }
+      digits = digits.slice(0, 12);
+      let formatted = '+998';
+      if (digits.length > 3) formatted += ' (' + digits.slice(3, 5);
+      if (digits.length >= 5) formatted += ') ' + digits.slice(5, 8);
+      if (digits.length >= 8) formatted += '-' + digits.slice(8, 10);
+      if (digits.length >= 10) formatted += '-' + digits.slice(10, 12);
+      input.value = formatted;
+    }
+
+    // =========================================================================
+    // KEY FEATURE 1: IDENTIFIKATSIYA VA OTP TASDIQLASH
+    // =========================================================================
+    function startAuthFlow() {
+      const tgUser = getTelegramUserRaw();
+      document.getElementById('view-auth').classList.remove('hidden');
+      document.getElementById('main-app-wrapper').classList.add('hidden');
+      document.getElementById('auth-step-1').classList.remove('hidden');
+      document.getElementById('auth-step-2').classList.add('hidden');
+      document.getElementById('auth-step-success').classList.add('hidden');
+
+      document.getElementById('auth-avatar-wrap').innerHTML = renderAvatarHTML(tgUser.fullName, tgUser.photoUrl, 'text-lg');
+      document.getElementById('auth-tg-name').textContent = tgUser.fullName;
+      document.getElementById('auth-tg-username').textContent = tgUser.username;
+    }
+
+    function shareTelegramContact() {
+      haptic('light');
+      if (isInsideTg && tg && tg.requestContact) {
+        tg.requestContact((accepted) => {
+          if (accepted) {
+            showToast('Telegram raqamingiz tasdiqlandi!', '📱');
+            // Backend ulanganda contact bot orqali keladi; hozircha demo to‘ldirish
+            const input = document.getElementById('auth-phone-input');
+            if (input.value.replace(/\D/g, '').length < 12) {
+              input.value = '+998 (93) 555-12-34';
+            }
+          }
+        });
+      } else {
+        document.getElementById('auth-phone-input').value = '+998 (93) 555-12-34';
+        showToast('Telegram raqamingiz avtomatik to‘ldirildi', '📱');
+      }
+    }
+
+    function sendVerificationCode() {
+      const phone = document.getElementById('auth-phone-input').value.trim();
+      const digits = phone.replace(/\D/g, '');
+      if (digits.length < 12) {
+        haptic('warning');
+        showToast('Iltimos, to‘liq telefon raqamingizni kiriting!', '⚠️');
+        return;
+      }
+
+      pendingPhone = phone;
+      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+
+      // =======================================================================
+      // BACKEND ULASH NUQTASI (Real Telegram Bot OTP yuborish):
+      // fetch('https://your-backend.uz/api/send-otp', { method: 'POST', body: JSON.stringify({ phone, tg_id }) })
+      // =======================================================================
+
+      haptic('success');
+      document.getElementById('auth-step-1').classList.add('hidden');
+      document.getElementById('auth-step-2').classList.remove('hidden');
+      document.getElementById('auth-otp-phone-badge').textContent = pendingPhone;
+      document.getElementById('otp-error-msg').classList.add('hidden');
+
+      clearOtpBoxes();
+      startOtpTimer();
+
+      // Telegram botdan kelgandek yuqori xabarnoma (sinov uchun)
+      showToast(`Tasdiqlash kodingiz: ${generatedOtp}`, '✈️', APP_DATA.settings.botUsername);
+    }
+
+    function backToAuthStep1() {
+      clearInterval(otpInterval);
+      document.getElementById('auth-step-2').classList.add('hidden');
+      document.getElementById('auth-step-1').classList.remove('hidden');
+    }
+
+    function startOtpTimer() {
+      clearInterval(otpInterval);
+      let sec = 60;
+      const timerText = document.getElementById('otp-timer-text');
+      const secEl = document.getElementById('otp-seconds');
+      const resendBtn = document.getElementById('otp-resend-btn');
+
+      timerText.classList.remove('hidden');
+      resendBtn.classList.add('hidden');
+      secEl.textContent = sec;
+
+      otpInterval = setInterval(() => {
+        sec--;
+        secEl.textContent = sec;
+        if (sec <= 0) {
+          clearInterval(otpInterval);
+          timerText.classList.add('hidden');
+          resendBtn.classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    function resendOtpCode() {
+      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+      clearOtpBoxes();
+      startOtpTimer();
+      haptic('light');
+      showToast(`Yangi tasdiqlash kodingiz: ${generatedOtp}`, '✈️', APP_DATA.settings.botUsername);
+    }
+
+    function clearOtpBoxes() {
+      const boxes = document.querySelectorAll('.otp-box');
+      boxes.forEach(b => b.value = '');
+      if (boxes[0]) setTimeout(() => boxes[0].focus(), 80);
+    }
+
+    function setupOtpInputs() {
+      const boxes = Array.from(document.querySelectorAll('.otp-box'));
+      boxes.forEach((box, idx) => {
+        box.addEventListener('input', (e) => {
+          const val = e.target.value.replace(/\D/g, '');
+          e.target.value = val.slice(-1);
+          document.getElementById('otp-error-msg').classList.add('hidden');
+          if (e.target.value && idx < boxes.length - 1) {
+            boxes[idx + 1].focus();
+          }
+          if (boxes.every(b => b.value.length === 1)) {
+            verifyOtpCode();
+          }
+        });
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && idx > 0) {
+            boxes[idx - 1].focus();
+          }
+        });
+        box.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const pasted = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 4);
+          pasted.split('').forEach((ch, i) => {
+            if (boxes[i]) boxes[i].value = ch;
+          });
+          if (pasted.length === 4) verifyOtpCode();
+        });
+      });
+    }
+
+    function verifyOtpCode() {
+      const code = Array.from(document.querySelectorAll('.otp-box')).map(b => b.value).join('');
+      const errEl = document.getElementById('otp-error-msg');
+      if (code.length < 4) {
+        errEl.textContent = '4 xonali kodni to‘liq kiriting';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (code !== generatedOtp) {
+        haptic('warning');
+        errEl.textContent = 'Kod noto‘g‘ri! Yuqoridagi Telegram xabarini tekshiring.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      clearInterval(otpInterval);
+      haptic('success');
+
+      const tgUser = getTelegramUserRaw();
+      userProfile = {
+        id: tgUser.id,
+        fullName: tgUser.fullName,
+        username: tgUser.username,
+        photoUrl: tgUser.photoUrl,
+        phone: pendingPhone,
+        verified: true,
+        bonusPoints: 1500
+      };
+      saveStore(STORE_KEYS.profile, userProfile);
+
+      document.getElementById('auth-step-2').classList.add('hidden');
+      document.getElementById('auth-step-success').classList.remove('hidden');
+
+      setTimeout(() => {
+        enterMainApp();
+      }, 1100);
+    }
+
+    function enterMainApp() {
+      document.getElementById('view-auth').classList.add('hidden');
+      document.getElementById('main-app-wrapper').classList.remove('hidden');
+      renderHeaderUser();
+      renderHomePlaces();
+      updateCartBadge();
+      switchTab('home');
+    }
+
+    // =========================================================================
+    // NAVIGATION & HEADER
+    // =========================================================================
+    const MAIN_VIEWS = [
+      'view-home', 'view-service-list', 'view-place-detail',
+      'view-courier', 'view-favorites', 'view-cart', 'view-profile'
+    ];
+
+    function showView(viewId) {
+      MAIN_VIEWS.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== viewId));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderHeaderUser() {
+      if (!userProfile) return;
+      document.getElementById('header-avatar-wrap').innerHTML = renderAvatarHTML(userProfile.fullName, userProfile.photoUrl, 'text-xs');
+    }
+
+    function changeUrgutLocation(loc) {
+      haptic('selection');
+      selectedUrgutLocation = loc;
+      showToast(`Hudud tanlandi: ${loc}`, '📍');
+    }
+
+    function switchTab(tab) {
+      haptic('selection');
+      currentTab = tab;
+      ['home', 'favorites', 'cart', 'profile'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.classList.remove('text-slate-400', 'font-semibold');
+          btn.classList.add('text-brand-600', 'font-extrabold');
+        } else {
+          btn.classList.add('text-slate-400', 'font-semibold');
+          btn.classList.remove('text-brand-600', 'font-extrabold');
+        }
+      });
+
+      if (tab === 'home') {
+        showView('view-home');
+        renderHomePlaces();
+      } else if (tab === 'favorites') {
+        showView('view-favorites');
+        renderFavoritesTab();
+      } else if (tab === 'cart') {
+        showView('view-cart');
+        renderCartTab();
+      } else if (tab === 'profile') {
+        showView('view-profile');
+        renderProfileTab();
+      }
+    }
+
+    // =========================================================================
+    // SEARCH & PLACES
+    // =========================================================================
+    function handleSearch() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const clearBtn = document.getElementById('search-clear-btn');
+      const resEl = document.getElementById('search-results');
+      const defEl = document.getElementById('home-default-content');
+
+      if (!q) {
+        clearBtn.classList.add('hidden');
+        resEl.classList.add('hidden');
+        defEl.classList.remove('hidden');
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      resEl.classList.remove('hidden');
+      defEl.classList.add('hidden');
+
+      const places = APP_DATA.places.filter(p =>
+        p.name.toLowerCase().includes(q) || p.location.toLowerCase().includes(q)
+      );
+      const products = APP_DATA.products.filter(pr =>
+        pr.name.toLowerCase().includes(q) || (pr.desc || '').toLowerCase().includes(q)
+      );
+
+      if (!places.length && !products.length) {
+        resEl.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-xs font-bold text-slate-500 border border-slate-200/80">🔍 «${q}» bo‘yicha natija topilmadi</div>`;
+        return;
+      }
+
+      let html = '';
+      if (places.length) {
+        html += `<p class="text-[11px] font-extrabold uppercase text-slate-400">Joylar (${places.length})</p>`;
+        html += places.map(p => placeCardHTML(p)).join('');
+      }
+      if (products.length) {
+        html += `<p class="text-[11px] font-extrabold uppercase text-slate-400 pt-1">Mahsulotlar (${products.length})</p>`;
+        html += products.map(pr => {
+          const pl = APP_DATA.places.find(x => x.id === pr.placeId);
+          return `
+            <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center gap-3 shadow-2xs">
+              <img src="${pr.image}" onerror="this.src='https://placehold.co/120x120/008B55/FFFFFF?text=Tovar'" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <p class="text-[10px] font-bold text-brand-700 truncate">${pl ? pl.name : ''}</p>
+                <p class="text-xs font-extrabold text-slate-900 truncate">${pr.name}</p>
+                <p class="text-xs font-extrabold text-slate-700">${formatSum(pr.price)}</p>
+              </div>
+              <button onclick="updateCart('${pr.id}', 1)" class="px-3 py-2 rounded-xl bg-brand-50 text-brand-700 font-extrabold text-xs shrink-0 active:scale-95">+ Qo‘shish</button>
+            </div>
+          `;
+        }).join('');
+      }
+      resEl.innerHTML = html;
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleSearch();
+    }
+
+    function placeCardHTML(p) {
+      const isFav = favorites.places.includes(p.id);
+      return `
+        <article onclick="openPlaceDetail('${p.id}')" class="cursor-pointer bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm active:scale-[0.99] transition">
+          <div class="relative h-36 bg-slate-200">
+            <img src="${p.image}" onerror="this.src='https://placehold.co/600x360/008B55/FFFFFF?text=CHAQQON'" alt="${p.name}" class="w-full h-full object-cover" />
+            <button onclick="event.stopPropagation(); toggleFavorite('places', '${p.id}')" class="absolute top-3 right-3 w-9 h-9 rounded-xl bg-white/95 flex items-center justify-center text-base shadow">${isFav ? '❤️' : '🤍'}</button>
+            <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl bg-amber-500 text-white text-[10px] font-extrabold">★ ${p.rating}</span>
+            <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-xl bg-slate-900/80 text-white text-[10px] font-bold">⏱ ${p.deliveryTime}</span>
+          </div>
+          <div class="p-3.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display font-extrabold text-sm text-slate-900 truncate">${p.name}</h3>
+              <span class="text-[11px] font-extrabold text-brand-700 shrink-0">${formatSum(p.deliveryFee)}</span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">📍 ${p.location} • ${p.address}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomePlaces() {
+      document.getElementById('home-places-list').innerHTML = APP_DATA.places.map(p => placeCardHTML(p)).join('');
+    }
+
+    function openServiceList(cat) {
+      haptic('light');
+      currentServiceCat = cat;
+      document.getElementById('service-list-title').textContent = cat === 'ovqat' ? '🍽️ Ovqat buyurtma qilish' : '🛒 Bozorlik qilish';
+      document.getElementById('service-list-sub').textContent = cat === 'ovqat' ? 'Urgutdagi oshxona, somsa va fast-foodlar' : 'Urgut bozori, market va 24/7 dorixonalar';
+      showView('view-service-list');
+      const filtered = APP_DATA.places.filter(p => p.category === cat);
+      document.getElementById('service-list-cards').innerHTML = filtered.map(p => placeCardHTML(p)).join('');
+    }
+
+    function openPlaceDetail(placeId) {
+      haptic('light');
+      const p = APP_DATA.places.find(x => x.id === placeId);
+      if (!p) return;
+      currentPlaceId = placeId;
+      showView('view-place-detail');
+
+      document.getElementById('pd-cover').src = p.image;
+      document.getElementById('pd-badge').textContent = p.category === 'ovqat' ? '🍽️ Ovqat' : '🛒 Bozorlik';
+      document.getElementById('pd-rating').textContent = `★ ${p.rating}`;
+      document.getElementById('pd-name').textContent = p.name;
+      document.getElementById('pd-address').textContent = `📍 ${p.location}, ${p.address}`;
+      document.getElementById('pd-meta').textContent = `⏱ ${p.deliveryTime} • Yetkazish: ${formatSum(p.deliveryFee)}`;
+      document.getElementById('pd-fav-btn').textContent = favorites.places.includes(p.id) ? '❤️' : '🤍';
+
+      renderPlaceProducts();
+    }
+
+    function backFromPlaceDetail() {
+      if (currentTab === 'favorites') switchTab('favorites');
+      else switchTab('home');
+    }
+
+    function toggleDetailPlaceFav() {
+      if (!currentPlaceId) return;
+      toggleFavorite('places', currentPlaceId);
+      document.getElementById('pd-fav-btn').textContent = favorites.places.includes(currentPlaceId) ? '❤️' : '🤍';
+    }
+
+    function renderPlaceProducts() {
+      const list = APP_DATA.products.filter(pr => pr.placeId === currentPlaceId);
+      document.getElementById('pd-products-list').innerHTML = list.map(pr => {
+        const qty = cart[pr.id] || 0;
+        const isFav = favorites.products.includes(pr.id);
+        const ctrl = qty === 0
+          ? `<button onclick="updateCart('${pr.id}', 1)" class="px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-600 hover:text-white text-brand-700 font-extrabold text-xs transition">+ Qo‘shish</button>`
+          : `<div class="flex items-center gap-2 bg-brand-600 text-white rounded-xl p-1">
+               <button onclick="updateCart('${pr.id}', -1)" class="w-7 h-7 rounded-lg bg-white/20 font-extrabold text-sm">−</button>
+               <span class="text-xs font-extrabold min-w-[16px] text-center">${qty}</span>
+               <button onclick="updateCart('${pr.id}', 1)" class="w-7 h-7 rounded-lg bg-white/20 font-extrabold text-sm">+</button>
+             </div>`;
+        return `
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-2xs flex items-center gap-3">
+            <img src="${pr.image}" onerror="this.src='https://placehold.co/200x200/008B55/FFFFFF?text=CHAQQON'" class="w-20 h-20 rounded-2xl object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-start justify-between gap-1">
+                <h4 class="text-xs font-extrabold text-slate-900 leading-snug">${pr.name}</h4>
+                <button onclick="toggleFavorite('products', '${pr.id}')" class="text-sm shrink-0">${isFav ? '❤️' : '🤍'}</button>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${pr.desc || ''}</p>
+              <div class="flex items-center justify-between gap-2 mt-2">
+                <span class="text-xs font-extrabold text-brand-700">${formatSum(pr.price)}</span>
+                ${ctrl}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // FAVORITES
+    // =========================================================================
+    function toggleFavorite(kind, id) {
+      haptic('light');
+      const arr = favorites[kind];
+      const idx = arr.indexOf(id);
+      if (idx === -1) {
+        arr.push(id);
+        showToast('Sevimlilarga qo‘shildi', '❤️');
+      } else {
+        arr.splice(idx, 1);
+        showToast('Sevimlilardan olib tashlandi', '🤍');
+      }
+      saveStore(STORE_KEYS.favs, favorites);
+
+      if (!document.getElementById('view-home').classList.contains('hidden')) renderHomePlaces();
+      if (!document.getElementById('view-service-list').classList.contains('hidden')) {
+        const filtered = APP_DATA.places.filter(p => p.category === currentServiceCat);
+        document.getElementById('service-list-cards').innerHTML = filtered.map(p => placeCardHTML(p)).join('');
+      }
+      if (!document.getElementById('view-place-detail').classList.contains('hidden')) renderPlaceProducts();
+      if (!document.getElementById('view-favorites').classList.contains('hidden')) renderFavoritesTab();
+    }
+
+    function renderFavoritesTab() {
+      const wrap = document.getElementById('favorites-container');
+      const favPlaces = APP_DATA.places.filter(p => favorites.places.includes(p.id));
+      const favProds = APP_DATA.products.filter(pr => favorites.products.includes(pr.id));
+
+      if (!favPlaces.length && !favProds.length) {
+        wrap.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-slate-200/80"><p class="text-3xl mb-2">🤍</p><p class="text-xs font-bold text-slate-500">Hali sevimli joy yoki mahsulot yo‘q.</p></div>`;
+        return;
+      }
+
+      let html = '';
+      if (favPlaces.length) {
+        html += `<div class="space-y-2.5"><p class="text-[11px] font-extrabold text-slate-400 uppercase">Sevimli joylar</p>${favPlaces.map(p => placeCardHTML(p)).join('')}</div>`;
+      }
+      if (favProds.length) {
+        html += `<div class="space-y-2.5"><p class="text-[11px] font-extrabold text-slate-400 uppercase">Sevimli mahsulotlar</p>`;
+        html += favProds.map(pr => `
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center gap-3">
+            <img src="${pr.image}" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-extrabold text-slate-900 truncate">${pr.name}</p>
+              <p class="text-xs font-extrabold text-brand-700">${formatSum(pr.price)}</p>
+            </div>
+            <button onclick="updateCart('${pr.id}', 1)" class="px-3 py-2 rounded-xl bg-brand-50 text-brand-700 font-extrabold text-xs active:scale-95">+ Qo‘shish</button>
+          </div>
+        `).join('') + `</div>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    // =========================================================================
+    // CART, PROMOS & CHECKOUT
+    // =========================================================================
+    function updateCart(prodId, delta) {
+      haptic('light');
+      const next = (cart[prodId] || 0) + delta;
+      if (next <= 0) delete cart[prodId];
+      else cart[prodId] = next;
+
+      updateCartBadge();
+      if (!document.getElementById('view-place-detail').classList.contains('hidden')) renderPlaceProducts();
+      if (!document.getElementById('view-cart').classList.contains('hidden')) renderCartTab();
+      if (delta > 0) showToast('Savatchaga qo‘shildi', '🛒');
+    }
+
+    function calcCart() {
+      let count = 0, subtotal = 0, deliveryFee = 0;
+      const items = [];
+      Object.entries(cart).forEach(([id, qty]) => {
+        const pr = APP_DATA.products.find(x => x.id === id);
+        if (pr) {
+          const pl = APP_DATA.places.find(x => x.id === pr.placeId);
+          count += qty;
+          subtotal += pr.price * qty;
+          if (!deliveryFee) deliveryFee = pl ? pl.deliveryFee : APP_DATA.settings.defaultDeliveryFee;
+          items.push({ id: pr.id, name: pr.name, place: pl ? pl.name : '', price: pr.price, qty, lineTotal: pr.price * qty });
+        }
+      });
+
+      let discount = 0;
+      if (cartPromo && count > 0) {
+        if (cartPromo.type === 'percent') discount = Math.round(subtotal * (cartPromo.value / 100));
+        else if (cartPromo.type === 'fixed') discount = Math.min(subtotal, cartPromo.value);
+        else if (cartPromo.type === 'free_delivery') discount = deliveryFee;
+      }
+      const total = Math.max(0, subtotal + deliveryFee - discount);
+      return { count, subtotal, deliveryFee, discount, total, items };
+    }
+
+    function updateCartBadge() {
+      const { count } = calcCart();
+      const badge = document.getElementById('nav-cart-badge');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderCartTab() {
+      const c = calcCart();
+      const empty = document.getElementById('cart-empty');
+      const filled = document.getElementById('cart-filled');
+      if (c.count === 0) {
+        empty.classList.remove('hidden');
+        filled.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      filled.classList.remove('hidden');
+
+      document.getElementById('cart-items-wrap').innerHTML = c.items.map(it => `
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-bold text-brand-700 truncate">${it.place}</p>
+            <p class="text-xs font-extrabold text-slate-900 truncate">${it.name}</p>
+            <p class="text-xs font-bold text-slate-600">${formatSum(it.lineTotal)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl p-1 shrink-0">
+            <button onclick="updateCart('${it.id}', -1)" class="w-7 h-7 rounded-lg bg-white font-extrabold text-xs">−</button>
+            <span class="text-xs font-extrabold min-w-[16px] text-center">${it.qty}</span>
+            <button onclick="updateCart('${it.id}', 1)" class="w-7 h-7 rounded-lg bg-brand-600 text-white font-extrabold text-xs">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('cart-addr-chips').innerHTML = savedAddresses.map(a => `
+        <button type="button" onclick="document.getElementById('cart-address-input').value='${a.text.replace(/'/g, "\\'")}'" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 text-[11px] font-bold text-slate-700">📍 ${a.label}</button>
+      `).join('');
+
+      const addrInput = document.getElementById('cart-address-input');
+      if (!addrInput.value.trim() && savedAddresses[0]) {
+        addrInput.value = savedAddresses[0].text;
+      }
+
+      document.getElementById('sum-subtotal').textContent = formatSum(c.subtotal);
+      document.getElementById('sum-delivery').textContent = formatSum(c.deliveryFee);
+      const discRow = document.getElementById('sum-disc-row');
+      if (c.discount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('sum-disc').textContent = '-' + formatSum(c.discount);
+      } else {
+        discRow.classList.add('hidden');
+      }
+      document.getElementById('sum-total').textContent = formatSum(c.total);
+    }
+
+    function setCartTime(mode) {
+      haptic('selection');
+      cartTimeMode = mode;
+      document.getElementById('cart-time-now').className = mode === 'now'
+        ? 'py-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-extrabold'
+        : 'py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold';
+      document.getElementById('cart-time-later').className = mode === 'later'
+        ? 'py-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-extrabold'
+        : 'py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold';
+      document.getElementById('cart-time-input').classList.toggle('hidden', mode === 'now');
+    }
+
+    function appendComment(text) {
+      haptic('selection');
+      const el = document.getElementById('cart-comment-input');
+      if (!el.value.includes(text)) {
+        el.value = el.value.trim() ? `${el.value.trim()}, ${text}` : text;
+      }
+    }
+
+    function setCartPayment(method) {
+      haptic('selection');
+      cartPayment = method;
+      document.getElementById('cart-pay-cash').className = method === 'Naqd pul'
+        ? 'p-3 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left'
+        : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left';
+      document.getElementById('cart-pay-card').className = method !== 'Naqd pul'
+        ? 'p-3 rounded-2xl border-2 border-blue-600 bg-blue-50 text-left'
+        : 'p-3 rounded-2xl border-2 border-slate-200 bg-white text-left';
+    }
+
+    function applyCartPromo() {
+      const code = document.getElementById('cart-promo-input').value.trim().toUpperCase();
+      const msg = document.getElementById('cart-promo-msg');
+      const found = APP_DATA.promos.find(p => p.code === code);
+      msg.classList.remove('hidden');
+      if (!found) {
+        haptic('warning');
+        cartPromo = null;
+        msg.textContent = '❌ Bunday promokod mavjud emas';
+        msg.className = 'text-[11px] font-bold text-rose-600';
+      } else {
+        haptic('success');
+        cartPromo = found;
+        msg.textContent = `✅ ${found.code} promokodi qo‘llandi!`;
+        msg.className = 'text-[11px] font-bold text-brand-700';
+      }
+      renderCartTab();
+    }
+
+    function submitCartOrder() {
+      const c = calcCart();
+      if (c.count === 0) return;
+      const address = document.getElementById('cart-address-input').value.trim();
+      if (!address) {
+        haptic('warning');
+        showToast('Yetkazib berish manzilini kiriting!', '⚠️');
+        return;
+      }
+
+      const timeVal = cartTimeMode === 'now'
+        ? 'Hozirgi vaqtga (25-35 daq)'
+        : (document.getElementById('cart-time-input').value.replace('T', ' ') || 'Oldindan zakaz');
+
+      const order = {
+        type: 'shop_order',
+        orderId: 'CH-' + Math.floor(1000 + Math.random() * 9000),
+        customer: {
+          name: userProfile.fullName,
+          phone: userProfile.phone,
+          username: userProfile.username
+        },
+        location: selectedUrgutLocation,
+        address,
+        deliveryTime: timeVal,
+        comment: document.getElementById('cart-comment-input').value.trim(),
+        paymentMethod: cartPayment,
+        promoCode: cartPromo ? cartPromo.code : null,
+        items: c.items,
+        subtotal: c.subtotal,
+        deliveryFee: c.deliveryFee,
+        discount: c.discount,
+        total: c.total,
+        status: 'Qabul qilindi',
+        createdAt: new Date().toLocaleString('uz-UZ')
+      };
+
+      finalizeOrder(order);
+      cart = {};
+      cartPromo = null;
+      document.getElementById('cart-promo-input').value = '';
+      document.getElementById('cart-promo-msg').classList.add('hidden');
+      updateCartBadge();
+      renderCartTab();
+    }
+
+    // =========================================================================
+    // COURIER DISPATCH (A -> B)
+    // =========================================================================
+    function openCourierView() {
+      haptic('light');
+      showView('view-courier');
+      renderCargoChips();
+      updateCourierPrice();
+    }
+
+    function renderCargoChips() {
+      document.getElementById('cd-cargo-chips').innerHTML = CARGO_LIST.map(c => `
+        <button type="button" onclick="selectCargo('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          c === cdCargo ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700'
+        }">${c}</button>
+      `).join('');
+    }
+
+    function selectCargo(c) {
+      haptic('selection');
+      cdCargo = c;
+      renderCargoChips();
+    }
+
+    function setCourierTime(mode) {
+      haptic('selection');
+      cdTimeMode = mode;
+      document.getElementById('cd-time-now').className = mode === 'now'
+        ? 'py-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-extrabold'
+        : 'py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold';
+      document.getElementById('cd-time-later').className = mode === 'later'
+        ? 'py-2.5 rounded-xl border-2 border-brand-600 bg-brand-50 text-brand-800 text-xs font-extrabold'
+        : 'py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold';
+      document.getElementById('cd-time-input').classList.toggle('hidden', mode === 'now');
+    }
+
+    function setCourierPay(method) {
+      haptic('selection');
+      cdPayment = method;
+      document.getElementById('cd-pay-cash').className = method === 'Naqd pul'
+        ? 'py-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 text-xs font-extrabold'
+        : 'py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold';
+      document.getElementById('cd-pay-card').className = method !== 'Naqd pul'
+        ? 'py-2.5 rounded-xl border-2 border-blue-600 bg-blue-50 text-blue-900 text-xs font-extrabold'
+        : 'py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-xs font-bold';
+    }
+
+    function applyCourierPromo() {
+      const code = document.getElementById('cd-promo-input').value.trim().toUpperCase();
+      const msg = document.getElementById('cd-promo-msg');
+      const found = APP_DATA.promos.find(p => p.code === code);
+      msg.classList.remove('hidden');
+      if (!found) {
+        haptic('warning');
+        cdPromo = null;
+        msg.textContent = '❌ Bunday promokod topilmadi';
+        msg.className = 'text-[11px] font-bold text-rose-600';
+      } else {
+        haptic('success');
+        cdPromo = found;
+        msg.textContent = `✅ ${found.code} promokodi qo‘llandi!`;
+        msg.className = 'text-[11px] font-bold text-brand-700';
+      }
+      updateCourierPrice();
+    }
+
+    function updateCourierPrice() {
+      const base = APP_DATA.settings.courierBaseFee;
+      let disc = 0;
+      if (cdPromo) {
+        if (cdPromo.type === 'percent') disc = Math.round(base * (cdPromo.value / 100));
+        else if (cdPromo.type === 'fixed') disc = Math.min(base, cdPromo.value);
+        else if (cdPromo.type === 'free_delivery') disc = base;
+      }
+      const total = Math.max(0, base - disc);
+      document.getElementById('cd-base-price').textContent = formatSum(base);
+      const row = document.getElementById('cd-disc-row');
+      if (disc > 0) {
+        row.classList.remove('hidden');
+        document.getElementById('cd-disc-val').textContent = '-' + formatSum(disc);
+      } else {
+        row.classList.add('hidden');
+      }
+      document.getElementById('cd-total-price').textContent = formatSum(total);
+      return total;
+    }
+
+    function submitCourierOrder(e) {
+      e.preventDefault();
+      const total = updateCourierPrice();
+      const timeVal = cdTimeMode === 'now'
+        ? 'Hozirgi vaqtga'
+        : (document.getElementById('cd-time-input').value.replace('T', ' ') || 'Oldindan zakaz');
+
+      const order = {
+        type: 'courier_dispatch',
+        orderId: 'KR-' + Math.floor(1000 + Math.random() * 9000),
+        customer: { name: userProfile.fullName, phone: userProfile.phone },
+        pointA: document.getElementById('cd-from').value.trim(),
+        pointB: document.getElementById('cd-to').value.trim(),
+        receiverPhone: document.getElementById('cd-receiver-phone').value.trim(),
+        cargo: cdCargo,
+        cargoNote: document.getElementById('cd-cargo-note').value.trim(),
+        deliveryTime: timeVal,
+        comment: document.getElementById('cd-comment').value.trim(),
+        paymentMethod: cdPayment,
+        promoCode: cdPromo ? cdPromo.code : null,
+        total,
+        status: 'Kuryer izlanmoqda',
+        createdAt: new Date().toLocaleString('uz-UZ')
+      };
+
+      finalizeOrder(order);
+      e.target.reset();
+      document.getElementById('cd-receiver-phone').value = '+998 ';
+      cdPromo = null;
+      document.getElementById('cd-promo-msg').classList.add('hidden');
+      updateCourierPrice();
+    }
+
+    // =========================================================================
+    // ORDER FINALIZE & TELEGRAM SENDDATA
+    // =========================================================================
+    function finalizeOrder(order) {
+      haptic('success');
+      orderHistory.unshift(order);
+      saveStore(STORE_KEYS.orders, orderHistory);
+
+      // Bonus ball qo‘shish
+      userProfile.bonusPoints = (userProfile.bonusPoints || 0) + 500;
+      saveStore(STORE_KEYS.profile, userProfile);
+
+      if (isInsideTg && tg && tg.sendData) {
+        try { tg.sendData(JSON.stringify(order)); } catch (_) {}
+      }
+
+      const details = document.getElementById('order-confirm-details');
+      if (order.type === 'shop_order') {
+        details.innerHTML = `
+          <p><b>Buyurtma:</b> #${order.orderId}</p>
+          <p><b>Manzil:</b> ${order.address}</p>
+          <p><b>Vaqt:</b> ${order.deliveryTime}</p>
+          <p><b>To‘lov:</b> ${order.paymentMethod}</p>
+          <p><b>Jami:</b> ${formatSum(order.total)}</p>
+        `;
+      } else {
+        details.innerHTML = `
+          <p><b>Kuryer zakazi:</b> #${order.orderId}</p>
+          <p><b>A nuqta:</b> ${order.pointA}</p>
+          <p><b>B nuqta:</b> ${order.pointB}</p>
+          <p><b>Yuk:</b> ${order.cargo}</p>
+          <p><b>Jami:</b> ${formatSum(order.total)} (${order.paymentMethod})</p>
+        `;
+      }
+      document.getElementById('order-confirm-modal').classList.remove('hidden');
+    }
+
+    function closeOrderConfirmModal() {
+      document.getElementById('order-confirm-modal').classList.add('hidden');
+      switchTab('profile');
+    }
+
+    // =========================================================================
+    // KEY FEATURE 4: MIJOZ PROFILI
+    // =========================================================================
+    function renderProfileTab() {
+      if (!userProfile) return;
+      document.getElementById('profile-avatar-wrap').innerHTML = renderAvatarHTML(userProfile.fullName, userProfile.photoUrl, 'text-2xl');
+      document.getElementById('profile-fullname').textContent = userProfile.fullName;
+      document.getElementById('profile-username').textContent = userProfile.username;
+      document.getElementById('profile-phone').textContent = userProfile.phone;
+
+      document.getElementById('stat-orders').textContent = orderHistory.length;
+      document.getElementById('stat-favs').textContent = favorites.places.length + favorites.products.length;
+      document.getElementById('stat-bonus').textContent = Number(userProfile.bonusPoints || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+      // Saved Addresses
+      document.getElementById('profile-addresses-list').innerHTML = savedAddresses.map(a => `
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-slate-900">${a.label}</p>
+            <p class="text-[11px] text-slate-500 truncate">${a.text}</p>
+          </div>
+          <button onclick="deleteSavedAddress('${a.id}')" class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 text-xs shrink-0">🗑️</button>
+        </div>
+      `).join('');
+
+      // Order History
+      const ordersEl = document.getElementById('profile-orders-list');
+      if (!orderHistory.length) {
+        ordersEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Hali buyurtmalar tarixi bo‘sh</p>`;
+      } else {
+        ordersEl.innerHTML = orderHistory.map((o, idx) => {
+          if (o.type === 'courier_dispatch') {
+            return `
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-700 text-[10px] font-extrabold">📦 #${o.orderId}</span>
+                  <span class="text-[10px] font-bold text-brand-700">${o.status}</span>
+                </div>
+                <p class="text-xs font-bold text-slate-800">🟢 ${o.pointA} → 🔴 ${o.pointB}</p>
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                  <span>${o.cargo} • ${o.createdAt}</span>
+                  <span class="font-extrabold text-slate-900">${formatSum(o.total)}</span>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/70 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 text-[10px] font-extrabold">🛍️ #${o.orderId}</span>
+                <span class="text-[10px] font-bold text-brand-700">${o.status}</span>
+              </div>
+              <p class="text-xs font-bold text-slate-800">${o.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</p>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-extrabold text-brand-700">${formatSum(o.total)}</span>
+                <button onclick="reorder(${idx})" class="px-2.5 py-1 rounded-xl bg-brand-600 text-white text-[10px] font-extrabold active:scale-95">🔄 Qayta buyurtma</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function addSavedAddress(e) {
+      e.preventDefault();
+      const label = document.getElementById('new-addr-label').value.trim();
+      const text = document.getElementById('new-addr-text').value.trim();
+      if (!label || !text) return;
+      savedAddresses.push({ id: 'a_' + Date.now(), label, text });
+      saveStore(STORE_KEYS.addrs, savedAddresses);
+      e.target.reset();
+      renderProfileTab();
+      showToast('Manzil saqlandi!', '📍');
+    }
+
+    function deleteSavedAddress(id) {
+      savedAddresses = savedAddresses.filter(a => a.id !== id);
+      saveStore(STORE_KEYS.addrs, savedAddresses);
+      renderProfileTab();
+      showToast('Manzil o‘chirildi', '🗑️');
+    }
+
+    function reorder(idx) {
+      const o = orderHistory[idx];
+      if (!o || !o.items) return;
+      o.items.forEach(it => {
+        if (APP_DATA.products.some(p => p.id === it.id)) {
+          cart[it.id] = (cart[it.id] || 0) + it.qty;
+        }
+      });
+      updateCartBadge();
+      showToast('Mahsulotlar savatchaga qo‘shildi!', '🛒');
+      switchTab('cart');
+    }
+
+    function openEditProfileModal() {
+      document.getElementById('edit-name-input').value = userProfile.fullName;
+      document.getElementById('edit-phone-input').value = userProfile.phone;
+      document.getElementById('edit-profile-modal').classList.remove('hidden');
+    }
+
+    function closeEditProfileModal() {
+      document.getElementById('edit-profile-modal').classList.add('hidden');
+    }
+
+    function saveProfileEdits(e) {
+      e.preventDefault();
+      userProfile.fullName = document.getElementById('edit-name-input').value.trim();
+      userProfile.phone = document.getElementById('edit-phone-input').value.trim();
+      saveStore(STORE_KEYS.profile, userProfile);
+      renderHeaderUser();
+      renderProfileTab();
+      closeEditProfileModal();
+      showToast('Profil yangilandi!', '✅');
+    }
+
+    function logoutAndReverify() {
+      localStorage.removeItem(STORE_KEYS.profile);
+      userProfile = null;
+      startAuthFlow();
+      showToast('Qayta tasdiqlash rejimi ochildi', '🔄');
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    function boot() {
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          if (tg.setHeaderColor) tg.setHeaderColor('#008B55');
+          if (tg.setBackgroundColor) tg.setBackgroundColor('#F4F6F8');
+        } catch (_) {}
+      }
+      setupOtpInputs();
+      if (userProfile && userProfile.verified) {
+        enterMainApp();
+      } else {
+        startAuthFlow();
+      }
+    }
+
+    boot();
   </script>
 </body>
 </html>
